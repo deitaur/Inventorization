@@ -1,0 +1,328 @@
+/* ======================================
+   ОБЩИЕ СТИЛИ И ПЕРЕМЕННЫЕ
+   ====================================== */
+body,
+.container,
+.breadcrumbs,
+.breadcrumbs a,
+.item-list li,
+.item-list li a,
+.add-form,
+.add-form input,
+.add-form select,
+.add-form button,
+.delete-btn {
+    transition: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease, box-shadow 0.5s ease;
+}
+
+:root {
+    --bg-color: #f4f4f4;
+    --container-bg: #fff;
+    --text-color: #333;
+    --link-color: #007BFF;
+    --list-bg: #f9f9f9;
+    --list-hover-bg: #e9e9e9;
+    --border-color: #ddd;
+    --btn-bg: #007BFF;
+    --btn-hover-bg: #0056b3;
+    --del-btn-bg: #dc3545;
+    --del-btn-hover-bg: #c82333;
+}
+body {
+    font-family: Arial, sans-serif;
+    margin: 20px;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+}
+/* ИСПРАВЛЕНИЕ: Убрано `margin: auto;` для Flexbox */
+.container {
+    flex-grow: 1; /* Позволяет этому блоку растягиваться */
+    max-width: 800px;
+    background: var(--container-bg);
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+h1, h2 {
+    color: #555;
+}
+.breadcrumbs {
+    margin-bottom: 20px;
+    font-size: 14px;
+    background: var(--list-hover-bg);
+    padding: 10px;
+    border-radius: 4px;
+}
+.breadcrumbs a {
+    text-decoration: none;
+    color: var(--link-color);
+    cursor: pointer;
+}
+.breadcrumbs span {
+    color: #666;
+}
+.item-list {
+    list-style: none;
+    padding: 0;
+}
+.item-list li {
+    background: var(--list-bg);
+    padding: 10px;
+    margin-bottom: 5px;
+    border-radius: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.item-list li:hover {
+    background: var(--list-hover-bg);
+}
+.item-list li a {
+    cursor: pointer;
+    text-decoration: none;
+    color: var(--text-color);
+}
+.add-form {
+    margin-top: 20px;
+    padding: 15px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+}
+.add-form label, .add-form input, .add-form button, .add-form select {
+    display: block;
+    width: 100%;
+    margin-bottom: 10px;
+}
+.add-form input, .add-form select {
+    padding: 8px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background: var(--container-bg);
+    color: var(--text-color);
+}
+.add-form button {
+    background-color: var(--btn-bg);
+    color: white;
+    padding: 10px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+.add-form button:hover {
+    background-color: var(--btn-hover-bg);
+}
+.delete-btn {
+    background-color: var(--del-btn-bg);
+    color: white;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+.delete-btn:hover {
+    background-color: var(--del-btn-hover-bg);
+}
+.error-message {
+    color: red;
+    margin-top: 10px;
+}
+
+/* ======================================
+   СТИЛИ ДЛЯ ТЁМНОЙ ТЕМЫ
+   ====================================== */
+body.dark-theme {
+    --bg-color: #121212;
+    --container-bg: #1e1e1e;
+    --text-color: #e0e0e0;
+    --link-color: #00aaff;
+    --list-bg: #2a2a2a;
+    --list-hover-bg: #3a3a3a;
+    --border-color: #555;
+    --btn-bg: #00aaff;
+    --btn-hover-bg: #0099ee;
+    --del-btn-bg: #ff6666;
+    --del-btn-hover-bg: #ee5555;
+}
+body.dark-theme .edit-btn:hover {
+    color: #00aaff;
+}
+body.dark-theme .delete-btn:hover {
+    color: #ff6666;
+}
+
+/* ======================================
+   СТИЛИ ПОИСКА
+   ====================================== */
+.search-container {
+    margin-top: 20px;
+    padding: 15px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+}
+.search-input-group {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+#searchInput {
+    flex-grow: 1;
+}
+#searchBtn {
+    background-color: #28a745;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+#searchBtn:hover {
+    background-color: #218838;
+}
+.search-bubble {
+    padding: 10px;
+    border: 1px solid var(--link-color);
+    border-radius: 8px;
+    background-color: var(--list-bg);
+    color: var(--text-color);
+    margin-top: 10px;
+    display: none;
+}
+
+/* ======================================
+   СТИЛИ АВТОЗАПОЛНЕНИЯ
+   ====================================== */    
+#autocompleteResults {
+    position: absolute;
+    width: calc(100% - 20px); /* 100% ширины родителя минус отступы */
+    z-index: 100; /* Чтобы меню было поверх других элементов */
+    border: 1px solid #ddd;
+    border-top: none;
+    background-color: #fff;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+#autocompleteResults ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+#autocompleteResults li {
+    padding: 10px;
+    cursor: pointer;
+    border-bottom: 1px solid #eee;
+}
+
+#autocompleteResults li:hover {
+    background-color: #f0f0f0;
+}
+
+
+/* ======================================
+   СТИЛИ КНОПОК-ИКОНОК И РЕДАКТИРОВАНИЯ
+   ====================================== */
+.item-actions {
+    display: flex;
+    gap: 10px;
+}
+.edit-btn, .delete-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 5px;
+    font-size: 1.2em;
+    color: var(--text-color);
+}
+.edit-btn:hover {
+    color: #007BFF;
+}
+.delete-btn:hover {
+    color: #dc3545;
+}
+.icon {
+    font-family: Arial, sans-serif;
+}
+.editable-name {
+    border: 1px solid transparent;
+    padding: 5px;
+    transition: all 0.2s ease;
+    cursor: text;
+}
+.editable-name:focus {
+    border: 1px solid #007BFF;
+    outline: none;
+    background-color: var(--list-hover-bg);
+}
+.theme-switcher {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+}
+.theme-switcher button {
+    font-size: 24px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-color);
+    transition: transform 0.3s ease;
+}
+.theme-switcher button:hover {
+    transform: scale(1.1);
+}
+#searchResultsBubble {
+    display: none; /* Скрыть по умолчанию */
+    margin-top: 10px; /* Отступ от поиска для красоты */
+    padding: 10px;
+    border: 1px solid #ccc;
+    background-color: #fff;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    border-radius: 5px;
+    width: 90%; /* Или другая ширина */
+    max-width: 600px;
+    box-sizing: border-box;
+}
+
+body.dark-theme #searchResultsBubble {
+    background-color: #333;
+    border-color: #555;
+    color: #eee;
+}
+
+/* ======================================
+   СТИЛИ ИНТЕЛЛЕКТ-КАРТЫ
+   ====================================== */ 
+/* Новый контейнер-обёртка для flexbox */
+.content-wrapper {
+    display: flex;
+    gap: 20px; /* Отступ между двумя колонками */
+    max-width: 1200px; /* Увеличьте общую ширину, если нужно */
+    margin: auto;
+}
+/* Стили для контейнера интеллект-карты */
+.mindmap-container {
+    flex-grow: 1; /* Позволяет этому блоку растягиваться */
+    background: var(--container-bg);
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    min-width: 300px; /* Минимальная ширина, чтобы не сжимался */
+}
+/* Стили для узлов карты */
+.mindmap-node {
+    margin-left: 20px; /* Отступ для вложенных узлов */
+    padding: 5px;
+}
+.mindmap-node-label {
+    font-weight: bold;
+    color: var(--text-color);
+}
+.mindmap-list {
+    list-style: none;
+    padding: 0;
+}
+.mindmap-list li {
+    padding: 2px 0;
+}

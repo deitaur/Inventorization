@@ -182,16 +182,19 @@ app.get('/api/items', async (req, res) => {
 
 // POST /api/items
 app.post('/api/items', async (req, res) => {
+    const { name, type, description, room_id, parent_item_id } = req.body;
     try {
-        const { name, type, description, room_id, parent_item_id } = req.body;
+        // Убедитесь, что 'type' находится в деструктуризации объекта req.body
+        const { name, type, description, room_id, parent_item_id } = req.body; 
 
         if (!room_id && !parent_item_id) {
             return res.status(400).json({ error: 'Предмет должен находиться либо в комнате, либо в другом предмете.' });
         }
 
         const newItem = await pool.query(
+            // Передайте 'type' в запрос
             'INSERT INTO items(name, type, description, room_id, parent_item_id) VALUES($1, $2, $3, $4, $5) RETURNING *',
-            [name, type, description, room_id || null, parent_item_id || null]
+            [name, type, description, room_id, parent_item_id]
         );
         res.status(201).json(newItem.rows[0]);
     } catch (err) {
@@ -230,30 +233,133 @@ app.get('/api/houses/:id', async (req, res) => {
         res.status(500).json({ error: 'Ошибка сервера.' });
     }
 });
+
+// GET /api/ghost_locations
+app.get('/api/ghost_locations', async (req, res) => {
+    try {
+        const { item_id } = req.query;
+        if (!item_id) {
+            return res.status(400).json({ error: 'Не указан ID предмета.' });
+        }
+        
+        const result = await pool.query('SELECT location_name FROM ghost_locations WHERE item_id = $1', [item_id]);
+        
+        res.status(200).json({ locations: result.rows });
+    } catch (err) {
+        console.error(err.stack);
+        res.status(500).json({ error: 'Ошибка при получении мест-призраков.' });
+    }
+});
+
+// POST /api/ghost_locations
+app.post('/api/ghost_locations', async (req, res) => {
+    try {
+        const { item_id, location_name } = req.body;
+        if (!item_id || !location_name) {
+            return res.status(400).json({ error: 'Отсутствует ID предмета или название места.' });
+        }
+        
+        const result = await pool.query('INSERT INTO ghost_locations (item_id, location_name) VALUES ($1, $2) RETURNING id', [item_id, location_name]);
+        
+        res.status(201).json({ success: true, newId: result.rows[0].id });
+    } catch (err) {
+        console.error(err.stack);
+        res.status(500).json({ error: 'Ошибка при добавлении места-призрака.' });
+    }
+});
 // =========================================================
 // Роут для поиска
 // =========================================================
 
 // GET /api/search
+// GET /api/search - Обновленный код
 app.get('/api/search', async (req, res) => {
     try {
-        const { name } = req.query;
-        if (!name) {
-            return res.status(400).json({ error: 'Не указано имя предмета.' });
+        // Извлекаем и name, и id из запроса
+        const { name, id } = req.query;
+        
+        // Проверяем, что хотя бы один из параметров присутствует
+        if (!name && !id) {
+            return res.status(400).json({ error: 'Не указано имя или ID предмета.' });
         }
-        const searchResult = await pool.query('SELECT id FROM items WHERE name ILIKE $1', [`%${name}%`]);
-        if (searchResult.rows.length === 0) {
+
+        let searchResults;
+        
+        if (id) {
+            // Если есть ID, делаем точный поиск только по нему
+            searchResults = await pool.query('SELECT id, name, type FROM items WHERE id = $1', [id]);
+        } else {
+            // Если ID нет, делаем неточный поиск по имени
+            searchResults = await pool.query('SELECT id, name, type FROM items WHERE name ILIKE $1', [`%${name}%`]);
+        }
+
+        if (searchResults.rows.length === 0) {
+            // Меняем статус ответа на 404, если ничего не найдено
             return res.status(404).json({ message: 'Предмет не найден.' });
         }
-        const itemId = searchResult.rows[0].id;
-        const path = await buildPath(itemId);
-        res.status(200).json({ path });
+
+        const foundItemsWithPaths = [];
+
+        // Перебираем найденные элементы и строим для них пути
+        for (const item of searchResults.rows) {
+            const path = await buildPath(item.id);
+            foundItemsWithPaths.push({
+                id: item.id,
+                name: item.name,
+                type: item.type,
+                path: path
+            });
+        }
+
+        res.status(200).json({ items: foundItemsWithPaths });
+        
     } catch (err) {
         console.error(err.stack);
         res.status(500).json({ error: 'Ошибка при поиске.' });
     }
 });
 
+// Дополнительный код для `buildPath` (если он еще не определен)
+async function buildPath(itemId) {
+    const path = [];
+    let currentId = itemId;
+
+    // Цикл для прохода по родительским элементам
+    while (currentId) {
+        // Запрос к базе данных для получения информации о текущем элементе
+        const result = await pool.query(
+            'SELECT name, type, room_id, parent_item_id FROM items WHERE id = $1',
+            [currentId]
+        );
+        const item = result.rows[0];
+
+        if (!item) break; // Если элемент не найден, выходим из цикла
+
+        path.unshift(item.name); // Добавляем имя в начало пути
+
+        // Определяем следующий родительский ID
+        if (item.parent_item_id) {
+            currentId = item.parent_item_id;
+        } else if (item.room_id) {
+            // Если у элемента есть room_id, добавляем комнату и дом
+            const roomResult = await pool.query('SELECT name, house_id FROM rooms WHERE id = $1', [item.room_id]);
+            const room = roomResult.rows[0];
+            if (room) {
+                path.unshift(room.name);
+                const houseResult = await pool.query('SELECT name FROM houses WHERE id = $1', [room.house_id]);
+                const house = houseResult.rows[0];
+                if (house) {
+                    path.unshift(house.name);
+                }
+            }
+            currentId = null; // Завершаем путь после дома
+        } else {
+            currentId = null; // Конечный элемент
+        }
+    }
+
+    return path.join(' > ');
+}
 // =========================================================
 // Роуты для импорта/экспорта (полная реализация)
 // =========================================================
@@ -323,6 +429,11 @@ app.post('/api/upload-excel', upload.single('excelFile'), async (req, res) => {
         console.error(err.stack);
         res.status(500).json({ error: 'Ошибка при импорте данных.' });
     }
+});
+
+//  роут для главной страницы
+app.get('/', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 // =========================================================
 // PUT роуты для обновления имени
