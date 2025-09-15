@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>DOPAM-QUEST: Визовый маршрут</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 0;
+    }
+    body {
+      font-family: 'Arial', sans-serif;
+      background: #f0f0f0;
+      padding: 8mm;
+      display: grid;
+      grid-template-columns: repeat(3, 63mm);
+      grid-template-rows: repeat(2, 88mm);
+      gap: 2mm;
+      justify-content: center;
+    }
+    .card {
+      border: 1px solid #bbb;
+      border-radius: 6px;
+      background: white;
+      width: 63mm;
+      height: 88mm;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    .card-title {
+      background: #005500;
+      color: white;
+      font-size: 10pt;
+      font-weight: bold;
+      text-align: center;
+      padding: 5px;
+      line-height: 1.3;
+    }
+    .card-type {
+      background: #333;
+      color: #ffcc00;
+      font-size: 8pt;
+      text-align: center;
+      padding: 3px;
+      font-weight: bold;
+    }
+    .card-text {
+      flex-grow: 1;
+      padding: 6px;
+      font-size: 10pt;
+      line-height: 1.35;
+      text-align: justify;
+    }
+    .card-effect {
+      padding: 4px;
+      background: #f5f5f5;
+      font-size: 9pt;
+      color: #444;
+      text-align: center;
+      font-weight: bold;
+      border-top: 1px dashed #ccc;
+    }
+  </style>
+</head>
+<body>
+
+<!-- 1 -->
+<div class="card">
+  <div class="card-title">Финляндия: озёра и сауна</div>
+  <div class="card-type">ПРИРОДА</div>
+  <div class="card-text">
+    Лахти, Хельсинки. Озёра, сосны, сауна с прыжком в снег.
+  </div>
+  <div class="card-effect">+25 DE, +1 «Покой»</div>
+</div>
+
+<!-- 2 -->
+<div class="card">
+  <div class="card-title">Латвия: Рига и море</div>
+  <div class="card-type">ГАСТРО</div>
+  <div class="card-text">
+    Рижский рынок, шпроты, киселёк. Балтийское побережье, Юрмала.
+  </div>
+  <div class="card-effect">+20 DE, +1 «Вкус»</div>
+</div>
+
+<!-- 3 -->
+<div class="card">
+  <div class="card-title">Литва: Тракай и замки</div>
+  <div class="card-type">ПРИРОДА</div>
+  <div class="card-text">
+    Островной замок, озёра, леса. Остановись у местного рыбака.
+  </div>
+  <div class="card-effect">+22 DE, +1 «История»</div>
+</div>
+
+<!-- 4 -->
+<div class="card">
+  <div class="card-title">Эстония: Таллин и средневековье</div>
+  <div class="card-type">ГАСТРО</div>
+  <div class="card-text">
+    Старый город, пивоварни, картофельные блины. Уютно, как в сказке.
+  </div>
+  <div class="card-effect">+20 DE, +1 «Уют»</div>
+</div>
+
+<!-- 5 -->
+<div class="card">
+  <div class="card-title">Польша: Краков и Вавель</div>
+  <div class="card-type">ПРИРОДА</div>
+  <div class="card-text">
+    Рынковая площадь, соляные пещеры Величка. Пирожки с капустой.
+  </div>
+  <div class="card-effect">+24 DE, +1 «Душа»</div>
+</div>
+
+<!-- 6 -->
+<div class="card">
+  <div class="card-title">Чехия: Прага и пиво</div>
+  <div class="card-type">ГАСТРО</div>
+  <div class="card-text">
+    Карлов мост, пиво на разлив, колбаски с хмелем. Ночь у Влтавы.
+  </div>
+  <div class="card-effect">+26 DE, +1 «Удовольствие»</div>
+</div>
+
+<!-- 7 -->
+<div class="card">
+  <div class="card-title">Германия: Бавария и Альпы</div>
+  <div class="card-type">ПРИРОДА</div>
+  <div class="card-text">
+    Неuschwanstein, озёра, пивные сады. Свежий хлеб, тушёная свинина.
+  </div>
+  <div class="card-effect">+28 DE, +1 «Сила»</div>
+</div>
+
+<!-- 8 -->
+<div class="card">
+  <div class="card-title">Австрия: Зальцбург и зальцбургер нохдль</div>
+  <div class="card-type">ГАСТРО</div>
+  <div class="card-text">
+    Горы, музыка Моцарта, штрудель. Катание на лыжах, вечер у камина.
+  </div>
+  <div class="card-effect">+25 DE, +1 «Гармония»</div>
+</div>
+
+<!-- 9 -->
+<div class="card">
+  <div class="card-title">Италия: Тоскана и вино</div>
+  <div class="card-type">ГАСТРО</div>
+  <div class="card-text">
+    Флоренция, Чинкве-Терре. Паста, оливковое масло, вино на закате.
+  </div>
+  <div class="card-effect">+30 DE, +1 «Вкус»</div>
+</div>
+
+<!-- 10 -->
+<div class="card">
+  <div class="card-title">Франция: Прованс и лаванда</div>
+  <div class="card-type">ПРИРОДА</div>
+  <div class="card-text">
+    Поля лаванды, оливковые рощи, винные туры. Утро с круассанами.
+  </div>
+  <div class="card-effect">+28 DE, +1 «Красота»</div>
+</div>
+
+<!-- 11 -->
+<div class="card">
+  <div class="card-title">Испания: Андалусия и тапас</div>
+  <div class="card-type">ГАСТРО</div>
+  <div class="card-text">
+    Севилья, Гранада. Тапас, хамон, морепродукты. Фламенко в переулке.
+  </div>
+  <div class="card-effect">+26 DE, +1 «Ритм»</div>
+</div>
+
+<!-- 12 -->
+<div class="card">
+  <div class="card-title">Греция: Метеоры и море</div>
+  <div class="card-type">ПРИРОДА</div>
+  <div class="card-text">
+    Монастыри на скалах, Эгейское море. Оливки, фета, вино.
+  </div>
+  <div class="card-effect">+25 DE, +1 «Чудо»</div>
+</div>
+
+<!-- 13 -->
+<div class="card">
+  <div class="card-title">Норвегия: фьорды и полярный свет</div>
+  <div class="card-type">ПРИРОДА</div>
+  <div class="card-text">
+    Берген, Согне-фьорд. Езда на пароме, рыбалка, северное сияние.
+  </div>
+  <div class="card-effect">+30 DE, +1 «Величие»</div>
+</div>
+
+<!-- 14 -->
+<div class="card">
+  <div class="card-title">Швеция: Стокгольм и арендалы</div>
+  <div class="card-type">ПРИРОДА</div>
+  <div class="card-text">
+    Архипелаг, леса, озёра. Ягоды, лосось, кофе по-шведски.
+  </div>
+  <div class="card-effect">+24 DE, +1 «Тишина»</div>
+</div>
+
+<!-- 15 -->
+<div class="card">
+  <div class="card-title">Финляндия: фестиваль тяговитой музыки</div>
+  <div class="card-type">МУЗЫКА</div>
+  <div class="card-text">
+    Тяговитая, метал, народные мотивы. Лагерь у озера, костры.
+  </div>
+  <div class="card-effect">+26 DE, +1 «Энергия»</div>
+</div>
+
+<!-- 16 -->
+<div class="card">
+  <div class="card-title">Польша: фестиваль в Варшаве</div>
+  <div class="card-type">МУЗЫКА</div>
+  <div class="card-text">
+    Джаз, рок, электроника. Уличные музыканты, открытые площадки.
+  </div>
+  <div class="card-effect">+22 DE, +1 «Жизнь»</div>
+</div>
+
+<!-- 17 -->
+<div class="card">
+  <div class="card-title">Чехия: фестиваль в Праге</div>
+  <div class="card-type">МУЗЫКА</div>
+  <div class="card-text">
+    Rock for People, Sazka Park. Тысячи на одной сцене.
+  </div>
+  <div class="card-effect">+28 DE, +1 «Толпа»</div>
+</div>
+
+<!-- 18 -->
+<div class="card">
+  <div class="card-title">Германия: Визбаденская ярмарка</div>
+  <div class="card-type">ГАСТРО</div>
+  <div class="card-text">
+    Вино, колбаски, пиво. Река, сады, живая музыка.
+  </div>
+  <div class="card-effect">+24 DE, +1 «Праздник»</div>
+</div>
+
+<!-- 19 -->
+<div class="card">
+  <div class="card-title">Италия: фестиваль лимонов в Майори</div>
+  <div class="card-type">МУЗЫКА</div>
+  <div class="card-text">
+    Парад лимонов, уличные шествия, музыка, танцы.
+  </div>
+  <div class="card-effect">+25 DE, +1 «Яркость»</div>
+</div>
+
+<!-- 20 -->
+<div class="card">
+  <div class="card-title">Франция: фестиваль в Каннах</div>
+  <div class="card-type">МУЗЫКА</div>
+  <div class="card-text">
+    Не только кино. Уличные концерты, джаз, море, вечеринки.
+  </div>
+  <div class="card-effect">+26 DE, +1 «Блеск»</div>
+</div>
+
+<!-- 21 -->
+<div class="card">
+  <div class="card-title">Испания: Сан-Фермин в Памплона</div>
+  <div class="card-type">МУЗЫКА</div>
+  <div class="card-text">
+    Бег быков, танцы, музыка, вино. Эмоции на максимум.
+  </div>
+  <div class="card-effect">+30 DE, +1 «Адреналин»</div>
+</div>
+
+<!-- 22 -->
+<div class="card">
+  <div class="card-title">Греция: фестиваль на Крите</div>
+  <div class="card-type">МУЗЫКА</div>
+  <div class="card-text">
+    Греческие песни, танцы, оливковое масло, море.
+  </div>
+  <div class="card-effect">+22 DE, +1 «Традиция»</div>
+</div>
+
+<!-- 23 -->
+<div class="card">
+  <div class="card-title">Австрия: фестиваль в Зальцбурге</div>
+ 

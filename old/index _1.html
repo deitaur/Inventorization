@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Инвентаризация</title>
+</head>
+<body>
+    <h1>Добавить новую вещь</h1>
+    <form id="addItemForm">
+        <label for="name">Имя вещи:</label><br>
+        <input type="text" id="name" name="name" required><br><br>
+
+        <label for="item_type">Тип вещи:</label><br>
+        <input type="text" id="item_type" name="item_type" required><br><br>
+
+        <label for="room_name">Имя помещения:</label><br>
+        <input type="text" id="room_name" name="room_name" required><br><br>
+
+        <label for="location_type">Где лежит:</label><br>
+        <select id="location_type" name="location_type" required>
+            <option value="on_surface">На поверхности</option>
+            <option value="inside">Внутри</option>
+        </select><br><br>
+
+        <div id="containerField" style="display:none;">
+            <label for="container_id">Внутри чего (ID контейнера):</label><br>
+            <input type="number" id="container_id" name="container_id"><br><br>
+        </div>
+
+        <button type="submit">Добавить</button>
+    </form>
+    
+    <p id="message"></p>
+
+    <script>
+        const form = document.getElementById('addItemForm');
+        const locationType = document.getElementById('location_type');
+        const containerField = document.getElementById('containerField');
+        const message = document.getElementById('message');
+
+        // Показываем поле "Внутри чего", если выбрано "Внутри"
+        locationType.addEventListener('change', (event) => {
+            if (event.target.value === 'inside') {
+                containerField.style.display = 'block';
+            } else {
+                containerField.style.display = 'none';
+            }
+        });
+
+        // Отправка данных на бэкенд
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault(); // Предотвращаем перезагрузку страницы
+
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData.entries());
+
+            try {
+                const response = await fetch('/api/add-item', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                if (response.ok) {
+                    message.style.color = 'green';
+                    message.textContent = 'Вещь успешно добавлена!';
+                    form.reset(); // Сброс полей формы
+                } else {
+                    const error = await response.json();
+                    message.style.color = 'red';
+                    message.textContent = `Ошибка: ${error.error}`;
+                }
+            } catch (error) {
+                message.style.color = 'red';
+                message.textContent = 'Ошибка при отправке данных.';
+                console.error('Error:', error);
+            }
+        });
+    </script>
+</body>
+</html>

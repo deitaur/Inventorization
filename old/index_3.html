@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Инвентаризация</title>
+</head>
+<body>
+    <h1>Система Инвентаризации</h1>
+    <button id="addHouseButton">Новый дом</button>
+    <div id="content" style="margin-top: 20px;"></div>
+
+    <script>
+        const addHouseButton = document.getElementById('addHouseButton');
+        const contentDiv = document.getElementById('content');
+
+        addHouseButton.addEventListener('click', () => {
+            // Удаляем кнопку, чтобы не было дубликатов
+            addHouseButton.style.display = 'none';
+
+            // Показываем форму для добавления дома
+            contentDiv.innerHTML = `
+                <h2>Добавить новый дом</h2>
+                <form id="addHouseForm">
+                    <label for="houseName">Имя Дома:</label><br>
+                    <input type="text" id="houseName" name="name" required><br><br>
+                    <button type="submit">Сохранить</button>
+                </form>
+                <p id="message"></p>
+            `;
+
+            // Обрабатываем отправку формы
+            const addHouseForm = document.getElementById('addHouseForm');
+            const message = document.getElementById('message');
+
+            addHouseForm.addEventListener('submit', async (event) => {
+                event.preventDefault();
+                const houseName = document.getElementById('houseName').value;
+                const data = { name: houseName };
+
+                try {
+                    const response = await fetch('/api/houses', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(data)
+                    });
+
+                    if (response.ok) {
+                        const house = await response.json();
+                        message.style.color = 'green';
+                        message.textContent = `Дом "${house.name}" успешно добавлен с ID: ${house.id}.`;
+                        addHouseForm.reset();
+                        // Здесь можно перенаправить на следующий шаг
+                    } else {
+                        const error = await response.json();
+                        message.style.color = 'red';
+                        message.textContent = `Ошибка: ${error.error}`;
+                    }
+                } catch (error) {
+                    message.style.color = 'red';
+                    message.textContent = 'Ошибка при отправке данных.';
+                    console.error('Error:', error);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>DOPAM-QUEST: Свобода на 4 колёсах</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 0;
+    }
+    body {
+      font-family: 'Arial', sans-serif;
+      background: #f0f0f0;
+      padding: 8mm;
+      display: grid;
+      grid-template-columns: repeat(3, 63mm);
+      grid-template-rows: repeat(2, 88mm);
+      gap: 2mm;
+      justify-content: center;
+    }
+    .card {
+      border: 1px solid #bbb;
+      border-radius: 6px;
+      background: white;
+      width: 63mm;
+      height: 88mm;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    .card-title {
+      background: #c00;
+      color: white;
+      font-size: 10pt;
+      font-weight: bold;
+      text-align: center;
+      padding: 5px;
+      line-height: 1.3;
+    }
+    .card-type {
+      background: #333;
+      color: #ffcc00;
+      font-size: 8pt;
+      text-align: center;
+      padding: 3px;
+      font-weight: bold;
+    }
+    .card-text {
+      flex-grow: 1;
+      padding: 6px;
+      font-size: 10pt;
+      line-height: 1.35;
+      text-align: justify;
+    }
+    .card-effect {
+      padding: 4px;
+      background: #f5f5f5;
+      font-size: 9pt;
+      color: #444;
+      text-align: center;
+      font-weight: bold;
+      border-top: 1px dashed #ccc;
+    }
+  </style>
+</head>
+<body>
+
+<!-- 1 -->
+<div class="card">
+  <div class="card-title">Золотое кольцо за 3 дня</div>
+  <div class="card-type">МАРШРУТ</div>
+  <div class="card-text">
+    Владимир, Суздаль, Ярославль. Остановись в старинной гостинице, попробуй местные пироги, посмотри на древние храмы.
+  </div>
+  <div class="card-effect">+20 DE, +1 «Культурный опыт»</div>
+</div>
+
+<!-- 2 -->
+<div class="card">
+  <div class="card-title">Крым: водопады и пещеры</div>
+  <div class="card-type">МАРШРУТ</div>
+  <div class="card-text">
+    Мраморная пещера, Джур-Джур, Бахчисарай. Проведи ночь у моря, слушай волны.
+  </div>
+  <div class="card-effect">+25 DE, +1 «Приключение»</div>
+</div>
+
+<!-- 3 -->
+<div class="card">
+  <div class="card-title">Кавказ: серпантины и горы</div>
+  <div class="card-type">МАРШРУТ</div>
+  <div class="card-text">
+    Домбай, Архыз, Лагонаки. Езжай в тумане, ощущай каждый поворот.
+  </div>
+  <div class="card-effect">+30 DE, +1 «Вызов»</div>
+</div>
+
+<!-- 4 -->
+<div class="card">
+  <div class="card-title">Карелия: озёра и тишина</div>
+  <div class="card-type">МАРШРУТ</div>
+  <div class="card-text">
+    Кижи, Водопад Кивач, Кончезеро. Найди место, где нет ни души.
+  </div>
+  <div class="card-effect">+20 DE, +1 «Восстановление»</div>
+</div>
+
+<!-- 5 -->
+<div class="card">
+  <div class="card-title">Байкал: лёд и ветер</div>
+  <div class="card-type">МАРШРУТ</div>
+  <div class="card-text">
+    Листвянка, Ольхон, мыс Кругобайкальский. Прикоснись к самому чистому озеру.
+  </div>
+  <div class="card-effect">+30 DE, +1 «Духовный опыт»</div>
+</div>
+
+<!-- 6 -->
+<div class="card">
+  <div class="card-title">Калининград: море и янтарь</div>
+  <div class="card-type">МАРШРУТ</div>
+  <div class="card-text">
+    Янтарный, Балтийск, Форт №5. Найди свой кусочек янтаря.
+  </div>
+  <div class="card-effect">+15 DE, +1 «Новое место»</div>
+</div>
+
+<!-- 7 -->
+<div class="card">
+  <div class="card-title">Урал: тайга и рудники</div>
+  <div class="card-type">МАРШРУТ</div>
+  <div class="card-text">
+    Екатеринбург, Полевской, Невьянск. Почувствуй дух старой России.
+  </div>
+  <div class="card-effect">+20 DE, +1 «История»</div>
+</div>
+
+<!-- 8 -->
+<div class="card">
+  <div class="card-title">Алтай: реки и перевалы</div>
+  <div class="card-type">МАРШРУТ</div>
+  <div class="card-text">
+    Онгудай, Манзурка, Чемал. Купайся в горной реке, жарь рыбу на костре.
+  </div>
+  <div class="card-effect">+35 DE, +1 «Поток»</div>
+</div>
+
+<!-- 9 -->
+<div class="card">
+  <div class="card-title">Кольский полуостров</div>
+  <div class="card-type">МАРШРУТ</div>
+  <div class="card-text">
+    Мурманск, Териберка, Хибины. Увидь северное сияние.
+  </div>
+  <div class="card-effect">+30 DE, +1 «Экстрим»</div>
+</div>
+
+<!-- 10 -->
+<div class="card">
+  <div class="card-title">Селигер: лес и озёра</div>
+  <div class="card-type">МАРШРУТ</div>
+  <div class="card-text">
+    Остров Лесной, Струга, Осташков. Поставь палатку, слушай лес.
+  </div>
+  <div class="card-effect">+15 DE, +1 «Отдых»</div>
+</div>
+
+<!-- 11 -->
+<div class="card">
+  <div class="card-title">Ночной пикник с термосом</div>
+  <div class="card-type">АКТИВНОСТЬ</div>
+  <div class="card-text">
+    На озере, в лесу или просто на обочине. Чай, разговоры, звёзды.
+  </div>
+  <div class="card-effect">+18 DE, +1 «Момент»</div>
+</div>
+
+<!-- 12 -->
+<div class="card">
+  <div class="card-title">Запись видео-дневника</div>
+  <div class="card-type">АКТИВНОСТЬ</div>
+  <div class="card-text">
+    Веди блог. Расскажи, что видишь. Это станет твоим наследием.
+  </div>
+  <div class="card-effect">+20 DE, +1 «Видимость»</div>
+</div>
+
+<!-- 13 -->
+<div class="card">
+  <div class="card-title">Ретро-АЗС или старое кафе</div>
+  <div class="card-type">АКТИВНОСТЬ</div>
+  <div class="card-text">
+    Фото, история, атмосфера. Найди место, где время остановилось.
+  </div>
+  <div class="card-effect">+15 DE, +1 «Ностальгия»</div>
+</div>
+
+<!-- 14 -->
+<div class="card">
+  <div class="card-title">Поездка к близкому человеку</div>
+  <div class="card-type">АКТИВНОСТЬ</div>
+  <div class="card-text">
+    Без причины. Просто навести. Иногда это самый важный выезд.
+  </div>
+  <div class="card-effect">+25 DE, +1 «Связь»</div>
+</div>
+
+<!-- 15 -->
+<div class="card">
+  <div class="card-title">Фотоохота: закаты, дороги</div>
+  <div class="card-type">АКТИВНОСТЬ</div>
+  <div class="card-text">
+    Сделай 10 лучших фото. Потом собери альбом.
+  </div>
+  <div class="card-effect">+20 DE, +1 «Творчество»</div>
+</div>
+
+<!-- 16 -->
+<div class="card">
+  <div class="card-title">Держатель + Power Bank</div>
+  <div class="card-type">МОДЕРНИЗАЦИЯ</div>
+  <div class="card-text">
+    Удобство в поездке. Никогда не останешься без связи.
+  </div>
+  <div class="card-effect">+10 DE, +1 «Комфорт»</div>
+</div>
+
+<!-- 17 -->
+<div class="card">
+  <div class="card-title">Ароматизатор (хвоя, кожа)</div>
+  <div class="card-type">МОДЕРНИЗАЦИЯ</div>
+  <div class="card-text">
+    Создай «свой» запах машины. Он станет якорем спокойствия.
+  </div>
+  <div class="card-effect">+12 DE, +1 «Якорь»</div>
+</div>
+
+<!-- 18 -->
+<div class="card">
+  <div class="card-title">Камуфляжная плёнка</div>
+  <div class="card-type">МОДЕРНИЗАЦИЯ</div>
+  <div class="card-text">
+    Конфиденциальность + стиль. Ты — не просто водитель.
+  </div>
+  <div class="card-effect">+10 DE, +1 «Стиль»</div>
+</div>
+
+<!-- 19 -->
+<div class="card">
+  <div class="card-title">Дорожный плед и подушка</div>
+  <div class="card-type">МОДЕРНИЗАЦИЯ</div>
+  <div class="card-text">
+    Комфорт на стоянке, в пробке, на ночёвке.
+  </div>
+  <div class="card-effect">+15 DE, +1 «Восстановление»</div>
+</div>
+
+<!-- 20 -->
+<div class="card">
+  <div class="card-title">USB-хаб и удлинитель</div>
+  <div class="card-type">МОДЕРНИЗАЦИЯ</div>
+  <div class="card-text">
+    Питание для всех гаджетов. Больше никаких «разряжено».
+  </div>
+  <div class="card-effect">+10 DE, +1 «Готовность»</div>
+</div>
+
+<!-- 21 -->
+<div class="card">
+  <div class="card-title">Поездка с друзьями в лес</div>
+  <div class="card-type">СОЦИАЛЬНОЕ</div>
+  <div class="card-text">
+    Костёр, музыка, шашлык. Смех, истории, ночь под открытым небом.
+  </div>
+  <div class="card-effect">+30 DE, +1 «Команда»</div>
+</div>
+
+<!-- 22 -->
+<div class="card">
+  <div class="card-title">Встреча рассвета</div>
+  <div class="card-type">СОЦИАЛЬНОЕ</div>
+  <div class="card-text">
+    На водохранилище. С кофе, в тишине. Наблюдай, как день начинается.
+  </div>
+  <div class="card-effect">+20 DE, +1 «Вдохновение»</div>
+</div>
+
+<!-- 23 -->
+<div class="card">
+  <div class="card-title">Прокати бабушку на дачу</div>
+  <div class="card-type">СОЦИАЛЬНОЕ</div>
+  <div class="card-text">
+    Помоги, проведи время. Иногда это самое важное.
+  </div>
+  <div class="card-effect">+25 DE, +1 «Доброта»</div>
+</div>
+
+<!-- 24 -->
+<div class="card">
+  <div class="card-title">Поездка в автокинотеатр</div>
+  <div class="card-type">СОЦИАЛЬНОЕ</div>
+  <div class="card-text">
+    Кино под звёздами. Романтика, детство, смех.
+  </div>
+  <div class="card-effect">+18 DE, +1 «Романтика»</div>
+</div>
+
+<!-- 25 -->
+<div class="card">
+  <div class="card-title">Участие в автоколонне</div>
+  <div class="card-type">СОЦИАЛЬНОЕ</div>
+  <div class="card-text">
+    Помощь, праздник, митап. Стань частью сообщества.
+  </div>
+  <div class="card-effect">+20 DE, +1 «Сообщество»</div>
+</div>
+
+<!-- 26 -->
+<div class="card">
+  <div class="card-title">Навигатор + офлайн-карты</div>
+  <div class="card-type">САМОРАЗВИТИЕ</div>
+  <div class="card-text">
+    Научись не зависеть от интернета. Будь готов к любому маршруту.
+  </div>
+  <div class="card-effect">+15 DE, +1 «Контроль»</div>
+</div>
+
+<!-- 27 -->
+<div class="card">
+  <div class="card-title">Менять колесо и масло</div>
+  <div class="card-type">САМОРАЗВИТИЕ</div>
+  <div class="card-text">
+    Самостоятельность. Ты — хозяин своей машины.
+  </div>
+  <div class="card-effect">+20 DE, +1 «Сила»</div>
+</div>
+
+<!-- 28 -->
+<div class="card">
+  <div class="card-title">Дневник поездок</div>
+  <div class="card-type">САМОРАЗВИТИЕ</div>
+  <div class="card-text">
+    Записывай, что видишь, где был, что чувствовал.
+  </div>
+  <div class="card-effect">+12 DE, +1 «Осознанность»</div>
+</div>
+
+<!-- 29 -->
+<div class="card">
+  <div class="card-title">Тишина в машине: 1 час</div>
+  <div class="card-type">ВОССТАНОВЛЕНИЕ</div>
+  <div class="card-text">
+    Только шум дороги, свои мысли. Перезагрузка.
+  </div>
+  <div class="card-effect">+16 DE, +1 «Покой»</div>
+</div>
+
+<!-- 30 -->
+<div class="card">
+  <div class="card-title">Поездка туда, где нет сети</div>
+  <div class="card-type">ВОССТАНОВЛЕНИЕ</div>
+  <div class="card-text">
+    Отключи телефон. Почувствуй настоящую свободу.
+  </div>
+  <div class="card-effect">+25 DE, +1 «Перезагрузка»</div>
+</div>
+
+</body>
+</html>

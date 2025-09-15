@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>DOPAM-QUEST: Безвизовый восторг</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 0;
+    }
+    body {
+      font-family: 'Arial', sans-serif;
+      background: #f0f0f0;
+      padding: 8mm;
+      display: grid;
+      grid-template-columns: repeat(3, 63mm);
+      grid-template-rows: repeat(2, 88mm);
+      gap: 2mm;
+      justify-content: center;
+    }
+    .card {
+      border: 1px solid #bbb;
+      border-radius: 6px;
+      background: white;
+      width: 63mm;
+      height: 88mm;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    .card-title {
+      background: #0066cc;
+      color: white;
+      font-size: 10pt;
+      font-weight: bold;
+      text-align: center;
+      padding: 5px;
+      line-height: 1.3;
+    }
+    .card-type {
+      background: #333;
+      color: #ffcc00;
+      font-size: 8pt;
+      text-align: center;
+      padding: 3px;
+      font-weight: bold;
+    }
+    .card-text {
+      flex-grow: 1;
+      padding: 6px;
+      font-size: 10pt;
+      line-height: 1.35;
+      text-align: justify;
+    }
+    .card-effect {
+      padding: 4px;
+      background: #f5f5f5;
+      font-size: 9pt;
+      color: #444;
+      text-align: center;
+      font-weight: bold;
+      border-top: 1px dashed #ccc;
+    }
+  </style>
+</head>
+<body>
+
+<!-- 1 -->
+<div class="card">
+  <div class="card-title">Грузия: вино и горы</div>
+  <div class="card-type">ГАСТРО</div>
+  <div class="card-text">
+    Кахетия, тбилисские бани, хачапури по-аджарски. Попробуй вино у винодела.
+  </div>
+  <div class="card-effect">+25 DE, +1 «Вкус»</div>
+</div>
+
+<!-- 2 -->
+<div class="card">
+  <div class="card-title">Тайланд: уличная еда</div>
+  <div class="card-type">ГАСТРО</div>
+  <div class="card-text">
+    Бангкок, Чанг-Май. Том ям, пад тхай, манго с ледяным рисом. Ешь, как местные.
+  </div>
+  <div class="card-effect">+20 DE, +1 «Открытие»</div>
+</div>
+
+<!-- 3 -->
+<div class="card">
+  <div class="card-title">Турция: балык-эки (рыба)</div>
+  <div class="card-type">ГАСТРО</div>
+  <div class="card-text">
+    Стамбул, Бурса. Свежая рыба на берегу Мраморного моря + раки.
+  </div>
+  <div class="card-effect">+18 DE, +1 «Удовольствие»</div>
+</div>
+
+<!-- 4 -->
+<div class="card">
+  <div class="card-title">Сербия: паленка и плескавица</div>
+  <div class="card-type">ГАСТРО</div>
+  <div class="card-text">
+    Белград, Нови-Сад. Жареное мясо, самогон, живая музыка на берегу.
+  </div>
+  <div class="card-effect">+22 DE, +1 «Душа»</div>
+</div>
+
+<!-- 5 -->
+<div class="card">
+  <div class="card-title">Армения: тан покх</div>
+  <div class="card-type">ГАСТРО</div>
+  <div class="card-text">
+    Ереван, Дилижан. Хоровац (шашлык), лаваш, армянский коньяк.
+  </div>
+  <div class="card-effect">+20 DE, +1 «Традиция»</div>
+</div>
+
+<!-- 6 -->
+<div class="card">
+  <div class="card-title">Куба: коктейли и сальса</div>
+  <div class="card-type">ГАСТРО</div>
+  <div class="card-text">
+    Гавана, Тринидад. Мохито у моря, живая музыка, сигары.
+  </div>
+  <div class="card-effect">+25 DE, +1 «Ритм»</div>
+</div>
+
+<!-- 7 -->
+<div class="card">
+  <div class="card-title">Красное море, Египет</div>
+  <div class="card-type">ПРИРОДА</div>
+  <div class="card-text">
+    Хургада, Шарм-эль-Шейх. Кораллы, морская черепаха, подводный мир.
+  </div>
+  <div class="card-effect">+20 DE, +1 «Чудо»</div>
+</div>
+
+<!-- 8 -->
+<div class="card">
+  <div class="card-title">Бали: рисовые террасы</div>
+  <div class="card-type">ПРИРОДА</div>
+  <div class="card-text">
+    Убуд, Тегалаланг. Зелёные ступени, джунгли, храмы в тумане.
+  </div>
+  <div class="card-effect">+22 DE, +1 «Гармония»</div>
+</div>
+
+<!-- 9 -->
+<div class="card">
+  <div class="card-title">Мальдивы: бунгало над водой</div>
+  <div class="card-type">ПРИРОДА</div>
+  <div class="card-text">
+    Прозрачная вода, белый песок, закаты. Ночь под звёздами.
+  </div>
+  <div class="card-effect">+30 DE, +1 «Покой»</div>
+</div>
+
+<!-- 10 -->
+<div class="card">
+  <div class="card-title">ОАЭ: пустыня Лива</div>
+  <div class="card-type">ПРИРОДА</div>
+  <div class="card-text">
+    Дубай, Абу-Даби. Верблюды, бедуины, кэмпинг в песках.
+  </div>
+  <div class="card-effect">+20 DE, +1 «Простор»</div>
+</div>
+
+<!-- 11 -->
+<div class="card">
+  <div class="card-title">Вьетнам: Халонг-бай</div>
+  <div class="card-type">ПРИРОДА</div>
+  <div class="card-text">
+    Льезон, бухты, изумрудная вода. Прогулка на лодке.
+  </div>
+  <div class="card-effect">+25 DE, +1 «Волшебство»</div>
+</div>
+
+<!-- 12 -->
+<div class="card">
+  <div class="card-title">Индонезия: водопады Убад</div>
+  <div class="card-type">ПРИРОДА</div>
+  <div class="card-text">
+    Джемеланган, Тирта-Ганга. Водопады в джунглях, купание.
+  </div>
+  <div class="card-effect">+22 DE, +1 «Сила природы»</div>
+</div>
+
+<!-- 13 -->
+<div class="card">
+  <div class="card-title">Украина: фестиваль «Жара»</div>
+  <div class="card-type">МУЗЫКА</div>
+  <div class="card-text">
+    Черноморское побережье. Русский рок, поп, хип-хоп. Песок, море, толпа.
+  </div>
+  <div class="card-effect">+25 DE, +1 «Энергия»</div>
+</div>
+
+<!-- 14 -->
+<div class="card">
+  <div class="card-title">Сербия: EXIT в Петровардине</div>
+  <div class="card-type">МУЗЫКА</div>
+  <div class="card-text">
+    Форт на Дунае. Техно, рок, электроника. Ночь без сна.
+  </div>
+  <div class="card-effect">+30 DE, +1 «Транс»</div>
+</div>
+
+<!-- 15 -->
+<div class="card">
+  <div class="card-title">Турция: музыка в Каппадокии</div>
+  <div class="card-type">МУЗЫКА</div>
+  <div class="card-text">
+    Подземные города, горячие воздушные шары, этническая музыка.
+  </div>
+  <div class="card-effect">+22 DE, +1 «Вдохновение»</div>
+</div>
+
+<!-- 16 -->
+<div class="card">
+  <div class="card-title">Мексика: фестиваль Cumbre Tajin</div>
+  <div class="card-type">МУЗЫКА</div>
+  <div class="card-text">
+    Веракрус. Индейские ритмы, танцы, костюмы. Древняя энергия.
+  </div>
+  <div class="card-effect">+28 DE, +1 «Культура»</div>
+</div>
+
+<!-- 17 -->
+<div class="card">
+  <div class="card-title">ОАЭ: Dubai Jazz Festival</div>
+  <div class="card-type">МУЗЫКА</div>
+  <div class="card-text">
+    Дубай, парк. Джаз, соул, фанк. Роскошь и ритм.
+  </div>
+  <div class="card-effect">+24 DE, +1 «Стиль»</div>
+</div>
+
+<!-- 18 -->
+<div class="card">
+  <div class="card-title">Индия: фестиваль в Гоа</div>
+  <div class="card-type">МУЗЫКА</div>
+  <div class="card-text">
+    Транс, психоделия, пляжные костры. Ночь, как в другом измерении.
+  </div>
+  <div class="card-effect">+26 DE, +1 «Поток»</div>
+</div>
+
+<!-- 19 -->
+<div class="card">
+  <div class="card-title">Турция: Каппадокия</div>
+  <div class="card-type">ПРИРОДА</div>
+  <div class="card-text">
+    Горячие шары на рассвете, пещерные города, скалы-свечи.
+  </div>
+  <div class="card-effect">+28 DE, +1 «Волшебство»</div>
+</div>
+
+<!-- 20 -->
+<div class="card">
+  <div class="card-title">Марокко: пустыня Сахара</div>
+  <div class="card-type">ПРИРОДА</div>
+  <div class="card-text">
+    Мерзуга, дюны Эрг-Шеби. Верблюды, кочевники, звёзды.
+  </div>
+  <div class="card-effect">+30 DE, +1 «Тишина»</div>
+</div>
+
+<!-- 21 -->
+<div class="card">
+  <div class="card-title">Тунис: Сахара и оазисы</div>
+  <div class="card-type">ПРИРОДА</div>
+  <div class="card-text">
+    Дугга, Матмата. Подземные дома, пальмы, древние пути.
+  </div>
+  <div class="card-effect">+22 DE, +1 «История»</div>
+</div>
+
+<!-- 22 -->
+<div class="card">
+  <div class="card-title">Абхазия: озеро Рица</div>
+  <div class="card-type">ПРИРОДА</div>
+  <div class="card-text">
+    Абхазское ущелье, водопады, субтропики. Природа без границ.
+  </div>
+  <div class="card-effect">+20 DE, +1 «Домашнее чудо»</div>
+</div>
+
+<!-- 23 -->
+<div class="card">
+  <div class="card-title">Казахстан: озеро Кольсай</div>
+  <div class="card-type">ПРИРОДА</div>
+  <div class="card-text">
+    Тянь-Шань, три озера в горах. Тишина, ветер, вода.
+  </div>
+  <div class="card-effect">+24 DE, +1 «Сила»</div>
+</div>
+
+<!-- 24 -->
+<div class="card">
+  <div class="card-title">Армения: озеро Севан</div>
+  <div class="card-type">ПРИРОДА</div>
+  <div class="card-text">
+    «Море в горах». Монастыри, закаты, прохлада.
+  </div>
+  <div class="card-effect">+20 DE, +1 «Душа»</div>
+</div>
+
+<!-- 25 -->
+<div class="card">
+  <div class="card-title">Грузия: Сванетия</div>
+  <div class="card-type">ПРИРОДА</div>
+  <div class="card-text">
+    Снежные пики, башни, альпийские луга. Как в другой реальности.
+  </div>
+  <div class="card-effect">+26 DE, +1 «Вызов»</div>
+</div>
+
+<!-- 26 -->
+<div class="card">
+  <div class="card-title">Мексика: Оахака</div>
+  <div class="card-type">ГАСТРО</div>
+  <div class="card-text">
+    Мескаль, тако, моло, рынок. Гастрономический рай.
+  </div>
+  <div class="card-effect">+28 DE, +1 «Вкус»</div>
+</div>
+
+<!-- 27 -->
+<div class="card">
+  <div class="card-title">Индия: карри и чай</div>
+  <div class="card-type">ГАСТРО</div>
+  <div class="card-text">
+    Дели, Раджастхан. Разные регионы — разные вкусы. Попробуй 10 видов.
+  </div>
+  <div class="card-effect">+24 DE, +1 «Открытие»</div>
+</div>
+
+<!-- 28 -->
+<div class="card">
+  <div class="card-title">Марокко: тажин и мятный чай</div>
+  <div class="card-type">ГАСТРО</div>
+  <div class="card-text">
+    Марракеш, Фес. Тажин с финиками, свежий хлеб, специи.
+  </div>
+  <div class="card-effect">+22 DE, +1 «Аромат»</div>
+</div>
+
+<!-- 29 -->
+<div class="card">
+  <div class="card-title">ОАЭ: дегустация фиников</div>
+  <div class="card-type">ГАСТРО</div>
+  <div class="card-text">
+    Абу-Даби, пальмовые плантации. Разные сорта — от сладких до пряных.
+  </div>
+  <div class="card-effect">+18 DE, +1 «Традиция»</div>
+</div>
+
+<!-- 30 -->
+<div class="card">
+  <div class="card-title">Куба: живой джаз в Гаване</div>
+  <div class="card-type">МУЗЫКА</div>
+  <div class="card-text">
+    Уличные музыканты, клубы, сальса. Сердце Карибов бьёт в ритме.
+  </div>
+  <div class="card-effect">+26 DE, +1 «Ритм»</div>
+</div>
+
+</body>
+</html>

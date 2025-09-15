@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tropical Escape Quest - Карточки для печати</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .page {
+            width: 210mm;
+            height: 297mm;
+            margin: 0 auto;
+            padding: 10mm;
+            background: white;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 10mm;
+            page-break-after: always;
+        }
+        .card {
+            border: 1px solid #ddd;
+            border-radius: 5mm;
+            padding: 5mm;
+            display: flex;
+            flex-direction: column;
+            background: linear-gradient(to bottom, #fff8e1, #ffe0b2);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .card-header {
+            font-size: 14pt;
+            font-weight: bold;
+            margin-bottom: 3mm;
+            color: #e65100;
+            border-bottom: 1px solid #ffb74d;
+            padding-bottom: 2mm;
+        }
+        .card-content {
+            flex-grow: 1;
+            font-size: 10pt;
+        }
+        .card-row {
+            margin-bottom: 2mm;
+            display: flex;
+        }
+        .card-label {
+            font-weight: bold;
+            min-width: 20mm;
+            color: #5d4037;
+        }
+        .card-value {
+            flex-grow: 1;
+        }
+        .card-highlight {
+            background-color: #fff3e0;
+            padding: 2mm;
+            border-radius: 2mm;
+            margin-top: 3mm;
+            font-style: italic;
+        }
+        @media print {
+            body {
+                background: none;
+            }
+            .page {
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Страница 1 -->
+<div class="page">
+    <!-- Карточка 1 -->
+    <div class="card">
+        <div class="card-header">Таиланд (Пхукет)</div>
+        <div class="card-content">
+            <div class="card-row">
+                <span class="card-label">☀️ Климат:</span>
+                <span class="card-value">+28°C в декабре-феврале</span>
+            </div>
+            <div class="card-row">
+                <span class="card-label">🛂 Визы:</span>
+                <span class="card-value">45 дней без визы (+ продление)</span>
+            </div>
+            <div class="card-row">
+                <span class="card-label">🏠 Жильё:</span>
+                <span class="card-value">$500-700/мес (центр Патонга)</span>
+            </div>
+            <div class="card-row">
+                <span class="card-label">✈️ Билеты:</span>
+                <span class="card-value">$600-800 (ноябрь-апрель)</span>
+            </div>
+            <div class="card-highlight">
+                🎯 Фишка: Дешёвые морепродукты, йога-ретриты
+            </div>
+        </div>
+    </div>
+
+    <!-- Карточка 2 -->
+    <div class="card">
+        <div class="card-header">Вьетнам (Нячанг)</div>
+        <div class="card-content">
+            <div class="card-row">
+                <span class="card-label">☀️ Климат:</span>
+                <span class="card-value">+26°C зимой</span>
+            </div>
+            <div class="card-row">
+                <span class="card-label">🛂 Визы:</span>
+                <span class="card-value">15 дней без визы</span>
+            </div>
+            <div class="card-row">
+                <span class="card-label">🏠 Жильё:</span>
+                <span class="card-value">$200-400/мес</span>
+            </div>
+            <div class="card-row">
+                <span class="card-label">✈️ Билеты:</span>
+                <span class="card-value">$500-700 (Vietnam Airlines)</span>
+            </div>
+            <div class="card-highlight">
+                🎯 Фишка: Лучшие спа-центры за копейки
+            </div>
+        </div>
+    </div>
+
+    <!-- Карточка 3 -->
+    <div class="card">
+        <div class="card-header">Мексика (Канкун)</div>
+        <div class="card-content">
+            <div class="card-row">
+                <span class="card-label">☀️ Климат:</span>
+                <span class="card-value">+25°C зимой</span>
+            </div>
+            <div class="card-row">
+                <span class="card-label">🛂 Визы:</span>
+                <span class="card-value">180 дней без визы</span>
+            </div>
+            <div class="card-row">
+                <span class="card-label">🏠 Жильё:</span>
+                <span class="card-value">$600-900/мес</span>
+            </div>
+            <div class="card-row">
+                <span class="card-label">✈️ Билеты:</span>
+                <span class="card-value">$800-1200 (Аэрофлот)</span>
+            </div>
+            <div class="card-highlight">
+                🎯 Фишка: Руины майя и сеноты
+            </div>
+        </div>
+    </div>
+
+    <!-- Карточка 4 -->
+    <div class="card">
+        <div class="card-header">Доминикана (Пунта-Кана)</div>
+        <div class="card-content">
+            <div class="card-row">
+                <span class="card-label">☀️ Климат:</span>
+                <span class="card-value">+27°C зимой</span>
+            </div>
+            <div class="card-row">
+                <span class="card-label">🛂 Визы:</span>
+                <span class="card-value">60 дней без визы</span>
+            </div>
+            <div class="card-row">
+                <span class="card-label">🏠 Жильё:</span>
+                <span class="card-value">$700-1000/мес</span>
+            </div>
+            <div class="card-row">
+                <span class="card-label">✈️ Билеты:</span>
+                <span class="card-value">$700-1000 (Turkish Airlines)</span>
+            </div>
+            <div class="card-highlight">
+                🎯 Фишка: Ром и меренге на пляже
+            </div>
+        </div>
+    </div>
+
+    <!-- Карточка 5 -->
+    <div class="card">
+        <div class="card-header">Малайзия (Лангкави)</div>
+        <div class="card-content">
+            <div class="card-row">
+                <span class="card-label">☀️ Климат:</span>
+                <span class="card-value">+30°C круглый год</span>
+            </div>
+            <div class="card-row">
+                <span class="card-label">🛂 Визы:</span>
+                <span class="card-value">30 дней без визы</span>
+            </div>
+            <div class="card-row">
+                <span class="card-label">🏠 Жильё:</span>
+                <span class="card-value">$400-600/мес</span>
+            </div>
+            <div class="card-row">
+                <span class="card-label">✈️ Билеты:</span>
+                <span class="card-value">$600-900 (Emirates)</span>
+            </div>
+            <div class="card-highlight">
+                🎯 Фишка: Duty-free остров
+            </div>
+        </div>
+    </div>
+
+    <!-- Карточка 6 -->
+    <div class="card">
+        <div class="card-header">ОАЭ (Рас-аль-Хайма)</div>
+        <div class="card-content">
+            <div class="card-row">
+                <span class="card-label">☀️ Климат:</span>
+                <span class="card-value">+25°C зимой</span>
+            </div>
+            <div class="card-row">
+                <span class="card-label">🛂 Визы:</span>
+                <span class="card-value">90 дней без визы</span>
+            </div>
+            <div class="card-row">
+                <span class="card-label">🏠 Жильё:</span>
+                <span class="card-value">$800-1200/мес</span>
+            </div>
+            <div class="card-row">
+                <span class="card-label">✈️ Билеты:</span>
+                <span class="card-value">$400-700 (FlyDubai)</span>
+            </div>
+            <div class="card-highlight">
+                🎯 Фишка: Пустынные сафари и роскошные пляжи
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

@@ -22,6 +22,7 @@ let lastSearchedItemId = null;
 let autocompleteItems = [];
 let focusedAutocompleteIndex = -1;
 
+
 // ======================================
 // ФУНКЦИИ УПРАВЛЕНИЯ UI
 // ======================================
@@ -70,18 +71,9 @@ function renderBreadcrumbs() {
         }
         const link = document.createElement('a');
         link.textContent = step.name;
-        if (index < currentPath.length - 1) {
-            link.onclick = () => {
-                if (step.type === 'root') {
-                    showHouses();
-                } else if (step.type === 'house') {
-                    showRooms(step.id, step.name);
-                } else {
-                    showItems(step.id, step.name, step.type);
-                }
-                currentPath = currentPath.slice(0, index + 1);
-            };
-        }
+        link.dataset.id = step.id;
+        link.dataset.type = step.type;
+        link.dataset.index = index;
         breadcrumbsDiv.appendChild(link);
     });
 }
@@ -97,62 +89,39 @@ function renderList(items, level) {
     items.forEach(item => {
         const li = document.createElement('li');
         li.dataset.id = item.id;
-
         const nameContainer = document.createElement('div');
         nameContainer.style.display = 'flex';
         nameContainer.style.alignItems = 'center';
         nameContainer.style.gap = '5px';
-        
         const nameElement = document.createElement('a');
         nameElement.textContent = item.name;
         nameElement.href = '#';
-        nameElement.dataset.type = item.type;
         nameElement.dataset.id = item.id;
-
-        if (level === 'house') {
-            nameElement.onclick = () => showRooms(item.id, item.name);
-        } else if (level === 'room') {
-            nameElement.onclick = () => showItems(item.id, item.name, 'room');
-        } else if (level === 'item') {
-            nameElement.onclick = () => showItems(item.id, item.name, item.type);
-        }
-
+        nameElement.dataset.type = item.type || level; 
+        
         const itemTypeSpan = document.createElement('span');
-        let typeToDisplay = item.type;
-        if (!typeToDisplay) {
-            if (level === 'house') {
-                typeToDisplay = 'house';
-            } else if (level === 'room') {
-                typeToDisplay = 'room';
-            }
-        }
+        let typeToDisplay = item.type || level;
         itemTypeSpan.textContent = ` (${typeToDisplay})`;
         itemTypeSpan.style.color = '#888';
         itemTypeSpan.style.fontSize = '0.9em';
-        
         nameContainer.appendChild(nameElement);
         nameContainer.appendChild(itemTypeSpan);
-        
         const buttonContainer = document.createElement('div');
         buttonContainer.className = 'item-actions';
-        
         const editBtn = document.createElement('button');
         editBtn.className = 'edit-btn';
         editBtn.innerHTML = '&#9998;';
         editBtn.title = 'Редактировать';
         editBtn.onclick = () => editItem(item, level);
         buttonContainer.appendChild(editBtn);
-
         const deleteBtn = document.createElement('button');
         deleteBtn.className = 'delete-btn';
         deleteBtn.innerHTML = '&#128465;';
         deleteBtn.title = 'Удалить';
         deleteBtn.onclick = () => deleteItem(item.id, level);
         buttonContainer.appendChild(deleteBtn);
-        
         li.appendChild(nameContainer);
         li.appendChild(buttonContainer);
-        
         ul.appendChild(li);
     });
     contentDiv.appendChild(ul);
@@ -190,18 +159,10 @@ async function showHouses() {
 async function showRooms(houseId, houseName) {
     const rooms = await fetchData(`/api/rooms?house_id=${houseId}`);
     if (!rooms) return;
-    
-    const houseIndex = currentPath.findIndex(item => item.id === houseId && item.type === 'house');
-    if (houseIndex === -1) {
-        currentPath.push({ id: houseId, type: 'house', name: houseName });
-    } else {
-        currentPath = currentPath.slice(0, houseIndex + 1);
-    }
-
     renderBreadcrumbs();
     renderList(rooms, 'room');
     document.getElementById('name').focus();
-    renderMindMap(houseId);
+    if (houseId) renderMindMap(houseId);
     updateForm();
 }
 
@@ -209,20 +170,13 @@ async function showItems(itemId, itemName, itemType) {
     const url = itemType === 'room' ? `/api/items?room_id=${itemId}` : `/api/items?parent_item_id=${itemId}`;
     const items = await fetchData(url);
     if (!items) return;
-
-    const itemIndex = currentPath.findIndex(item => item.id === itemId && item.type === itemType);
-    if (itemIndex === -1) {
-        currentPath.push({ id: itemId, type: itemType, name: itemName });
-    } else {
-        currentPath = currentPath.slice(0, itemIndex + 1);
-    }
-
     renderBreadcrumbs();
     renderList(items, 'item');
     document.getElementById('name').focus();
-    renderMindMap(currentPath[1].id);
+    if (currentPath[1]) renderMindMap(currentPath[1].id);
     updateForm();
 }
+
 async function deleteItem(id, level) {
     if (!confirm('Вы уверены, что хотите удалить этот элемент?')) {
         return;
@@ -349,9 +303,8 @@ async function buildNode(id, name, type) {
     return node;
 }
 
-
 // ======================================
-// ГЛАВНАЯ ФУНКЦИЯ ПОИСКА (ИСПРАВЛЕННАЯ ВЕРСИЯ)
+// ГЛАВНАЯ ФУНКЦИЯ ПОИСКА
 // ======================================
 async function performSearch(query, id = null) {
     // 1. Сбрасываем и скрываем все блоки с результатами
@@ -360,7 +313,9 @@ async function performSearch(query, id = null) {
     autocompleteResultsDiv.innerHTML = '';
     cantFindBtn.style.display = 'none';
     ghostLocationsDiv.style.display = 'none';
-
+    lastSearchedItemId = null;
+    
+    // Если запрос пустой, ничего не делаем
     if (!query && !id) {
         return;
     }
@@ -384,9 +339,12 @@ async function performSearch(query, id = null) {
         const item = result.items[0];
         lastSearchedItemId = item.id;
         
-        if (id || result.items.length === 1) {
-            searchResultsBubble.innerHTML = `Найдено: <strong>${item.name}</strong><br/>Путь: ${item.path}`;
+        if (result.items.length === 1) {
+            // Если найден 1 результат, делаем его кликабельным
+            searchResultsBubble.innerHTML = `<span class="search-link" data-id="${item.id}">Найдено: <strong>${item.name}</strong></span><br/>Путь: ${item.path}`;
+            searchResultsBubble.dataset.foundId = item.id; // Добавляем id для обработчика
         } else {
+            // Если несколько совпадений, просто отображаем список
             const itemList = result.items.map(it => `<li>${it.name} (${it.type})<br/>Путь: ${it.path}</li>`).join('');
             searchResultsBubble.innerHTML = `Найдено несколько совпадений для "<strong>${query}</strong>":<ul>${itemList}</ul>`;
         }
@@ -398,6 +356,39 @@ async function performSearch(query, id = null) {
     // 3. Всегда показываем блок с результатами после выполнения поиска
     searchResultsBubble.style.display = 'block';
 }
+
+// ======================================
+// НОВЫЙ ОБРАБОТЧИК КЛИКА НА ПОИСКОВЫЙ РЕЗУЛЬТАТ
+// ======================================
+searchResultsBubble.addEventListener('click', async (e) => {
+    const link = e.target.closest('.search-link');
+    if (link && link.dataset.id) {
+        const itemId = link.dataset.id;
+        try {
+            // Запрашиваем путь к элементу по его ID
+            const result = await fetchData(`/api/path?id=${itemId}`);
+            if (result && result.path) {
+                // Обновляем "хлебные крошки" и переходим к нужной локации
+                currentPath = result.path;
+                const lastStep = currentPath[currentPath.length - 1];
+                if (lastStep.type === 'house') {
+                    showRooms(lastStep.id, lastStep.name);
+                } else {
+                    showItems(lastStep.id, lastStep.name, lastStep.type);
+                }
+                renderBreadcrumbs();
+            } else {
+                console.error('Не удалось получить полный путь к элементу.');
+            }
+        } catch (error) {
+            console.error('Ошибка при навигации к элементу:', error);
+        }
+        // Скрываем поисковый пузырь после клика
+        searchResultsBubble.style.display = 'none';
+        searchInput.value = '';
+    }
+});
+
 
 // ======================================
 // ФУНКЦИИ ДЛЯ АВТОЗАПОЛНЕНИЯ
@@ -432,7 +423,6 @@ function renderAutocompleteResults(items) {
 // ФУНКЦИИ ДЛЯ МЕСТ-ПРИЗРАКОВ
 // ======================================
 
-// Привязываем обработчик к ссылке "Где вы её нашли?"
 function bindFoundElsewhereHandler() {
     const foundElsewhereLink = document.getElementById('foundElsewhereLink');
     if (foundElsewhereLink) {
@@ -450,7 +440,7 @@ async function handleFoundElsewhere() {
                 body: JSON.stringify({ item_id: lastSearchedItemId, location_name: newLocation })
             });
             alert(`Место "${newLocation}" добавлено.`);
-            cantFindBtn.click(); // Обновляем список мест-призраков
+            cantFindBtn.click();
         } catch (err) {
             console.error('Ошибка при добавлении места-призрака:', err);
             alert('Не удалось добавить место-призрак.');
@@ -461,9 +451,7 @@ async function handleFoundElsewhere() {
 // ======================================
 // ОБРАБОТЧИКИ СОБЫТИЙ
 // ======================================
-// Обработчик для кнопки "Не могу найти?"
 cantFindBtn.addEventListener('click', async () => {
-    // 1. Проверка наличия ID предмета.
     if (!lastSearchedItemId) {
         searchResultsBubble.textContent = "Сначала найдите вещь.";
         searchResultsBubble.style.display = 'block';
@@ -478,7 +466,6 @@ cantFindBtn.addEventListener('click', async () => {
         }
         const data = await response.json();
 
-        // 2. Скрываем результаты поиска и показываем места-призраки
         searchResultsBubble.style.display = 'none';
         cantFindBtn.style.display = 'none';
         ghostLocationsDiv.style.display = 'block';
@@ -504,7 +491,6 @@ cantFindBtn.addEventListener('click', async () => {
     }
 });
 
-// Обработчик для автодополнения и навигации
 searchInput.addEventListener('input', async (e) => {
     const query = e.target.value;
     if (query.length > 1) {
@@ -512,7 +498,7 @@ searchInput.addEventListener('input', async (e) => {
         const result = await fetchData(url);
         if (result && result.items) {
             renderAutocompleteResults(result.items);
-            focusedAutocompleteIndex = -1; // Сбрасываем фокус
+            focusedAutocompleteIndex = -1;
         }
     } else {
         autocompleteResultsDiv.innerHTML = '';
@@ -528,7 +514,7 @@ searchInput.addEventListener('keydown', (e) => {
         if (focusedAutocompleteIndex < items.length - 1) {
             focusedAutocompleteIndex++;
         } else {
-            focusedAutocompleteIndex = 0; // Возвращаемся в начало списка
+            focusedAutocompleteIndex = 0;
         }
         updateAutocompleteFocus(items);
     } else if (e.key === 'ArrowUp') {
@@ -536,7 +522,7 @@ searchInput.addEventListener('keydown', (e) => {
         if (focusedAutocompleteIndex > 0) {
             focusedAutocompleteIndex--;
         } else {
-            focusedAutocompleteIndex = items.length - 1; // Переходим в конец списка
+            focusedAutocompleteIndex = items.length - 1;
         }
         updateAutocompleteFocus(items);
     } else if (e.key === 'Enter') {
@@ -561,14 +547,12 @@ function updateAutocompleteFocus(items) {
     });
 }
 
-// Обработчик для кнопки "Найти"
 searchBtn.addEventListener('click', (e) => {
     e.preventDefault();
     autocompleteResultsDiv.innerHTML = '';
     performSearch(searchInput.value);
 });
 
-// Обработчик для переключения темы
 themeToggleBtn.addEventListener('click', () => {
     document.body.classList.toggle('dark-theme');
     if (document.body.classList.contains('dark-theme')) {
@@ -577,7 +561,7 @@ themeToggleBtn.addEventListener('click', () => {
         themeIcon.textContent = '☀️';
     }
 });
-// Обработчик для формы добавления
+
 addItemForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     let name = document.getElementById('name').value;
@@ -669,6 +653,54 @@ addItemForm.addEventListener('submit', async (e) => {
     }
 });
 
+// ======================================
+// НОВЫЙ ИСПРАВЛЕННЫЙ БЛОК НАВИГАЦИИ
+// ======================================
+
+// Слушатель для всего контейнера "хлебных крошек" (возврат)
+breadcrumbsDiv.addEventListener('click', (e) => {
+    if (e.target.tagName === 'A') {
+        const link = e.target;
+        const index = parseInt(link.dataset.index);
+        e.preventDefault();
+
+        currentPath = currentPath.slice(0, index + 1);
+        const step = currentPath[currentPath.length - 1];
+
+        if (step.type === 'root') {
+            showHouses();
+        } else if (step.type === 'house') {
+            showRooms(step.id, step.name);
+        } else {
+            showItems(step.id, step.name, step.type);
+        }
+    }
+});
+
+// Слушатель для всего контейнера с элементами (переход вперед)
+contentDiv.addEventListener('click', (e) => {
+    if (e.target.tagName === 'A') {
+        const link = e.target;
+        const id = link.dataset.id;
+        const name = link.textContent;
+        // Используем data-type, если он есть, иначе берем из текущего пути
+        const type = link.dataset.type || currentPath[currentPath.length - 1].type;
+        e.preventDefault();
+
+        const lastStep = currentPath[currentPath.length - 1];
+        if (lastStep.id !== id || lastStep.type !== type) {
+            currentPath.push({ id: id, type: type, name: name });
+        }
+
+        if (type === 'house') {
+            showRooms(id, name);
+        } else if (type === 'room') {
+            showItems(id, name, 'room');
+        } else if (type === 'cabinet' || type === 'container' || type === 'pocket' || type === 'shelf') {
+            showItems(id, name, type);
+        }
+    }
+});
 
 // Запускаем приложение при загрузке страницы
 document.addEventListener('DOMContentLoaded', () => {
