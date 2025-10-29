@@ -5,20 +5,50 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Система инвентаризации</title>
     <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
 </head>
 <body>
-    <div class="theme-switcher">
-        <button id="theme-toggle" aria-label="Переключить тему">
-            <span id="theme-icon">☀️</span>
-        </button>
+    
+  <div id="authHeaderContainer">
+    
+    <button id="graphic-mode-toggle" class="mode-toggle-btn">
+        Графический режим
+    </button>
+    
+    <div id="authArea">
+        
+        <div id="loginScreen">
+            <a href="/auth/google" class="button">Войти через Google</a>
+        </div>
+        
+        <div id="userMenuContainer" style="position: relative; display: none;">
+            
+            <button id="userMenuToggle" class="button user-name-toggle">
+                <span id="userNameDisplay"></span>
+                </button>
+
+            <ul id="userDropdownMenu" class="dropdown-menu">
+                <li><a id="logoutButtonDropdown" href="/logout">Выйти</a></li>
+            </ul>
+        </div>
     </div>
+    
+    <label class="theme-switcher">
+        <input type="checkbox" id="theme-toggle">
+        <span class="slider round"></span>
+    </label>
+
+</div>
 
     <div class="content-wrapper">
         <div class="container">
             <header>
-                <h1>Система инвентаризации</h1>
+                <h4>Система инвентаризации</h4>
+                
                 <div id="search-container">
-                    <input type="text" id="searchInput" placeholder="Поиск вещей...">
+                    <input type="text" id="searchInput" placeholder="  найдётся всё...">
                     <button id="searchBtn">Найти</button>
                     <button id="cantFindBtn" style="display: none;">Не могу найти?</button>
                     <div id="autocompleteResults"></div>
@@ -41,6 +71,7 @@
                 <form id="addItemForm">
                     <label for="name">Название:</label>
                     <input type="text" id="name" required>
+                   <label><input type="checkbox" id="addToStagingArea"> Бросить на пол / Участок</label>
                     <label for="description">Описание:</label>
                     <input type="text" id="description">
                     <label for="type">Тип:</label>

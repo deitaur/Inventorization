@@ -1,51 +1,74 @@
 /* ======================================
    ОБЩИЕ СТИЛИ И ПЕРЕМЕННЫЕ
    ====================================== */
-body,
-.container,
-.breadcrumbs,
-.breadcrumbs a,
-.item-list li,
-.item-list li a,
-.add-form,
-.add-form input,
-.add-form select,
-.add-form button,
-.delete-btn {
+
+/* Smooth transition for all elements changing color, background, etc. */
+* {
     transition: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease, box-shadow 0.5s ease;
 }
 
 :root {
-    --bg-color: #f4f4f4;
+    /* Colors for the light theme */
+    --bg-color: #f5f5f7;
     --container-bg: #fff;
-    --text-color: #333;
-    --link-color: #007BFF;
-    --list-bg: #f9f9f9;
-    --list-hover-bg: #e9e9e9;
-    --border-color: #ddd;
-    --btn-bg: #007BFF;
-    --btn-hover-bg: #0056b3;
-    --del-btn-bg: #dc3545;
-    --del-btn-hover-bg: #c82333;
+    --text-color: #1d1d1f;
+    --link-color: #007aff;
+    --list-bg: #fff;
+    --list-hover-bg: #f0f0f5;
+    --border-color: #e3e3e3;
+    --btn-bg: #007aff;
+    --btn-hover-bg: #0071e3;
+    --del-btn-bg: #ff3b30;
+    --del-btn-hover-bg: #c91c12;
+    --search-btn-bg: var(--btn-bg);
+    --search-btn-hover-bg: var(--btn-hover-bg);
 }
+
 body {
-    font-family: Arial, sans-serif;
+    font-family: 'Inter', sans-serif;
     margin: 20px;
     background-color: var(--bg-color);
     color: var(--text-color);
 }
-/* ИСПРАВЛЕНИЕ: Убрано `margin: auto;` для Flexbox */
-.container {
-    flex-grow: 1; /* Позволяет этому блоку растягиваться */
-    max-width: 800px;
+
+/* ======================================
+   ОСНОВНАЯ СТРУКТУРА
+   ====================================== */
+.content-wrapper {
+    display: flex;
+    gap: 20px;
+    max-width: 1200px;
+    margin: auto;
+}
+
+.container, .mindmap-container {
+    flex-grow: 1;
     background: var(--container-bg);
     padding: 20px;
     border-radius: 8px;
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
 }
-h1, h2 {
-    color: #555;
+
+.container {
+    max-width: 800px;
 }
+
+.mindmap-container {
+    min-width: 300px;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    color: var(--text-color);
+}
+
+.error-message {
+    color: var(--del-btn-bg);
+    margin-top: 10px;
+}
+
+/* ======================================
+   СТИЛИ СПИСКОВ И НАВИГАЦИИ
+   ====================================== */
 .breadcrumbs {
     margin-bottom: 20px;
     font-size: 14px;
@@ -53,18 +76,18 @@ h1, h2 {
     padding: 10px;
     border-radius: 4px;
 }
+
 .breadcrumbs a {
     text-decoration: none;
     color: var(--link-color);
     cursor: pointer;
 }
-.breadcrumbs span {
-    color: #666;
-}
+
 .item-list {
     list-style: none;
     padding: 0;
 }
+
 .item-list li {
     background: var(--list-bg);
     padding: 10px;
@@ -74,152 +97,154 @@ h1, h2 {
     justify-content: space-between;
     align-items: center;
 }
+
 .item-list li:hover {
     background: var(--list-hover-bg);
 }
+
 .item-list li a {
     cursor: pointer;
     text-decoration: none;
     color: var(--text-color);
 }
-.add-form {
+
+.mindmap-node {
+    margin-left: 20px;
+    padding: 5px;
+}
+
+.mindmap-node-label {
+    font-weight: bold;
+    color: var(--text-color);
+}
+
+.mindmap-list {
+    list-style: none;
+    padding: 0;
+}
+
+.mindmap-list li {
+    padding: 2px 0;
+}
+
+/* ======================================
+   СТИЛИ ФОРМ
+   ====================================== */
+.add-form, .search-container {
     margin-top: 20px;
     padding: 15px;
     border: 1px solid var(--border-color);
     border-radius: 4px;
 }
+
 .add-form label, .add-form input, .add-form button, .add-form select {
     display: block;
     width: 100%;
     margin-bottom: 10px;
 }
-.add-form input, .add-form select {
+
+.add-form input, .add-form select, #searchInput {
     padding: 8px;
     border: 1px solid var(--border-color);
     border-radius: 4px;
     background: var(--container-bg);
     color: var(--text-color);
 }
-.add-form button {
-    background-color: var(--btn-bg);
-    color: white;
+
+.add-form button, #searchBtn, .delete-btn {
     padding: 10px;
     border: none;
     border-radius: 4px;
     cursor: pointer;
+    color: white;
 }
-.add-form button:hover {
+
+.add-form button, #searchBtn {
+    background-color: var(--btn-bg);
+}
+
+.add-form button:hover, #searchBtn:hover {
     background-color: var(--btn-hover-bg);
 }
+
 .delete-btn {
     background-color: var(--del-btn-bg);
-    color: white;
-    border: none;
-    padding: 5px 10px;
-    border-radius: 4px;
-    cursor: pointer;
 }
+
 .delete-btn:hover {
     background-color: var(--del-btn-hover-bg);
 }
-.error-message {
-    color: red;
-    margin-top: 10px;
-}
 
-/* ======================================
-   СТИЛИ ДЛЯ ТЁМНОЙ ТЕМЫ
-   ====================================== */
-body.dark-theme {
-    --bg-color: #121212;
-    --container-bg: #1e1e1e;
-    --text-color: #e0e0e0;
-    --link-color: #00aaff;
-    --list-bg: #2a2a2a;
-    --list-hover-bg: #3a3a3a;
-    --border-color: #555;
-    --btn-bg: #00aaff;
-    --btn-hover-bg: #0099ee;
-    --del-btn-bg: #ff6666;
-    --del-btn-hover-bg: #ee5555;
-}
-body.dark-theme .edit-btn:hover {
-    color: #00aaff;
-}
-body.dark-theme .delete-btn:hover {
-    color: #ff6666;
-}
-
-/* ======================================
-   СТИЛИ ПОИСКА
-   ====================================== */
-.search-container {
-    margin-top: 20px;
-    padding: 15px;
-    border: 1px solid var(--border-color);
-    border-radius: 4px;
-}
 .search-input-group {
     display: flex;
     gap: 10px;
     margin-bottom: 10px;
 }
+
 #searchInput {
     flex-grow: 1;
 }
-#searchBtn {
-    background-color: #28a745;
-    color: white;
-    border: none;
-    padding: 8px 16px;
-    border-radius: 4px;
-    cursor: pointer;
-}
-#searchBtn:hover {
-    background-color: #218838;
-}
-.search-bubble {
-    padding: 10px;
-    border: 1px solid var(--link-color);
-    border-radius: 8px;
-    background-color: var(--list-bg);
-    color: var(--text-color);
-    margin-top: 10px;
-    display: none;
+
+/* Исправляем позиционирование автодополнения (контейнер у вас в index.html имеет id="search-container") */
+#search-container {
+    position: relative; /* теперь autocomplete позиционируется относительно этого блока */
 }
 
-/* ======================================
-   СТИЛИ АВТОЗАПОЛНЕНИЯ
-   ====================================== */    
+/* Подправляем сам блок автодополнения */
 #autocompleteResults {
     position: absolute;
-    width: calc(100% - 20px); /* 100% ширины родителя минус отступы */
-    z-index: 100; /* Чтобы меню было поверх других элементов */
-    border: 1px solid #ddd;
+    left: 0;
+    top: calc(100% + 6px);
+    width: 100%;               /* занимает ширину родителя */
+    max-width: 600px;         /* ограничение по ширине, если нужно */
+    box-sizing: border-box;
+    z-index: 500;             /* поверх контента, но под auth header */
+    border: 1px solid var(--border-color);
     border-top: none;
-    background-color: #fff;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-    list-style: none;
-    padding: 0;
-    margin: 0;
+    background-color: var(--container-bg);
+    box-shadow: 0 6px 12px rgba(0,0,0,0.12);
+    border-radius: 6px;
+    overflow: hidden;
+    display: none;            /* показывать/скрывать управляет JS */
 }
 
+/* Ограничение высоты и прокрутка */
 #autocompleteResults ul {
-    list-style: none;
-    padding: 0;
+    max-height: 260px;
+    overflow-y: auto;
     margin: 0;
+    padding: 0;
+    list-style: none;
 }
 
 #autocompleteResults li {
     padding: 10px;
     cursor: pointer;
-    border-bottom: 1px solid #eee;
+    border-bottom: 1px solid var(--border-color);
 }
 
-#autocompleteResults li:hover {
-    background-color: #f0f0f0;
+#autocompleteResults li:hover,
+#autocompleteResults li.focused {
+    background-color: var(--list-hover-bg);
 }
 
+#searchResultsBubble {
+    display: none;
+    margin-top: 10px;
+    padding: 10px;
+    border: 1px solid var(--border-color);
+    background-color: var(--container-bg);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    border-radius: 5px;
+    width: 90%;
+    max-width: 600px;
+    box-sizing: border-box;
+    color: var(--text-color);
+}
+
+#searchResultsBubble .search-link {
+    color: var(--link-color);
+}
 
 /* ======================================
    СТИЛИ КНОПОК-ИКОНОК И РЕДАКТИРОВАНИЯ
@@ -228,6 +253,7 @@ body.dark-theme .delete-btn:hover {
     display: flex;
     gap: 10px;
 }
+
 .edit-btn, .delete-btn {
     background: none;
     border: none;
@@ -236,93 +262,240 @@ body.dark-theme .delete-btn:hover {
     font-size: 1.2em;
     color: var(--text-color);
 }
+
 .edit-btn:hover {
-    color: #007BFF;
+    color: var(--link-color);
 }
+
 .delete-btn:hover {
-    color: #dc3545;
+    color: var(--del-btn-bg);
 }
-.icon {
-    font-family: Arial, sans-serif;
-}
+
 .editable-name {
     border: 1px solid transparent;
     padding: 5px;
     transition: all 0.2s ease;
     cursor: text;
 }
+
 .editable-name:focus {
-    border: 1px solid #007BFF;
+    border: 1px solid var(--link-color);
     outline: none;
     background-color: var(--list-hover-bg);
 }
-.theme-switcher {
-    position: absolute;
-    top: 20px;
-    right: 20px;
-}
-.theme-switcher button {
-    font-size: 24px;
-    background: none;
-    border: none;
-    cursor: pointer;
-    color: var(--text-color);
-    transition: transform 0.3s ease;
-}
-.theme-switcher button:hover {
-    transform: scale(1.1);
-}
-#searchResultsBubble {
-    display: none; /* Скрыть по умолчанию */
-    margin-top: 10px; /* Отступ от поиска для красоты */
-    padding: 10px;
-    border: 1px solid #ccc;
-    background-color: #fff;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-    border-radius: 5px;
-    width: 90%; /* Или другая ширина */
-    max-width: 600px;
-    box-sizing: border-box;
-}
-
-body.dark-theme #searchResultsBubble {
-    background-color: #333;
-    border-color: #555;
-    color: #eee;
-}
 
 /* ======================================
-   СТИЛИ ИНТЕЛЛЕКТ-КАРТЫ
-   ====================================== */ 
-/* Новый контейнер-обёртка для flexbox */
-.content-wrapper {
-    display: flex;
-    gap: 20px; /* Отступ между двумя колонками */
-    max-width: 1200px; /* Увеличьте общую ширину, если нужно */
-    margin: auto;
+   СТИЛИ ПЕРЕКЛЮЧАТЕЛЯ ТЕМЫ
+   ====================================== */        
+
+
+.theme-switcher input {
+    opacity: 0;
+    width: 0;
+    height: 0;
 }
-/* Стили для контейнера интеллект-карты */
-.mindmap-container {
-    flex-grow: 1; /* Позволяет этому блоку растягиваться */
-    background: var(--container-bg);
-    padding: 20px;
-    border-radius: 8px;
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-    min-width: 300px; /* Минимальная ширина, чтобы не сжимался */
+.slider {
+    position: absolute;
+    /* ... остальные стили ... */
 }
-/* Стили для узлов карты */
-.mindmap-node {
-    margin-left: 20px; /* Отступ для вложенных узлов */
-    padding: 5px;
+.slider::before {
+    position: absolute;
+    /* ... остальные стили ... */
 }
-.mindmap-node-label {
-    font-weight: bold;
+/* ... и стили input:checked + .slider ... */
+
+
+/* ======================================
+   СТИЛИ ДЛЯ ТЁМНОЙ ТЕМЫ
+   ====================================== */
+body.dark-theme {
+    --bg-color: #121212;
+    --container-bg: #1e1e1e;
+    --text-color: #f8f8f2;
+    --link-color: #8be9fd;
+    --list-bg: #282a36;
+    --list-hover-bg: #44475a;
+    --border-color: #44475a;
+    --btn-bg: #5c6773;
+    --btn-hover-bg: #454f59;
+    --del-btn-bg: #ff5555;
+    --del-btn-hover-bg: #ee4444;
+    --search-btn-bg: var(--btn-bg);
+    --search-btn-hover-bg: var(--btn-hover-bg);
+}
+body.dark-theme #loginScreen .button {
+    background-color: var(--btn-bg); /* Используем темный btn-bg */
+}
+body.dark-theme #loginScreen .button:hover {
+    background-color: var(--btn-hover-bg);
+}
+body.dark-theme .item-list li a {
+    color: #f1fa8c;
+}
+
+/* Стиль для кнопки, показывающей имя (для лучшего вида) */
+.user-name-toggle {
+    /* Используйте стили, похожие на другие кнопки или просто текст */
+    background: none;
+    border: none;
+    padding: 8px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-color);
+    transition: background-color 0.3s ease;
+}
+
+.user-name-toggle:hover {
+    background-color: var(--list-hover-bg);
+    border-radius: 4px;
+}
+
+/* Стили для самого выпадающего меню */
+.dropdown-menu {
+    position: absolute;
+    top: 100%; /* Разместить под кнопкой */
+    right: 0; /* Привязать к правому краю, чтобы меню выпадало влево */
+    min-width: 160px;
+    background-color: var(--container-bg);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    border-radius: 4px;
+    padding: 5px 0;
+    list-style: none;
+    margin: 5px 0 0 0;
+    z-index: 20; /* Поверх всего остального */
+    display: none; /* Изначально скрыто */
+}
+
+.dropdown-menu.active {
+    display: block; /* Отображается при клике */
+}
+
+.dropdown-menu li a {
+    display: block;
+    padding: 10px 15px;
+    text-decoration: none;
     color: var(--text-color);
 }
-.mindmap-list {
-    list-style: none;
-    padding: 0;
+
+.dropdown-menu li a:hover {
+    background-color: var(--list-hover-bg);
 }
-.mindmap-list li {
-    padding: 2px 0;
+/* ======================================
+   СТИЛИ ЗАГОЛОВКА И АВТОРИЗАЦИИ (Исправлено)
+   ====================================== */
+#authHeaderContainer {
+    /* Фиксируем в правом верхнем углу */
+    position: absolute; 
+    top: 20px;
+    right: 20px;
+    
+    /* Используем Flexbox для выравнивания всех элементов в ряд */
+    display: flex;
+    align-items: center; /* Выравнивает все элементы (кнопки, ползунок) по центру вертикали */
+    gap: 10px; 
+    z-index: 50; /* Важно, чтобы быть поверх контента */
+}
+
+/* Контейнер для экрана входа или меню пользователя */
+#authArea {
+    /* Добавляем Flex, чтобы loginScreen и userMenuContainer не ломали макет */
+    display: flex; 
+    align-items: center;
+    /* Важно: не позиционируем, чтобы оставаться в потоке Flexbox */
+    position: static; 
+}
+
+/* Стили для кнопки, показывающей имя (для лучшего вида) */
+.user-name-toggle {
+    /* Используем стили, похожие на другие кнопки или просто текст */
+    background: none;
+    border: none;
+    padding: 8px 12px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-color);
+    transition: background-color 0.3s ease;
+}
+
+
+/* ПЕРЕКЛЮЧАТЕЛЬ ТЕМЫ (Единый, правильный блок) */
+.theme-switcher {
+    /* position: static - позволяет Flexbox управлять позицией */
+    position: relative; /* Меняем на relative для .slider */ 
+    flex-shrink: 0; /* Не даем ползунку сжиматься */
+    display: inline-block;
+    width: 60px;
+    height: 34px;
+}
+.theme-switcher input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute; /* Позиционируется относительно родителя .theme-switcher */
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: var(--list-hover-bg);
+    transition: 0.4s;
+}
+
+.slider::before {
+    position: absolute;
+    content: "";
+    height: 26px;
+    width: 26px;
+    left: 4px;
+    bottom: 4px;
+    background-color: #888;
+    transition: 0.4s;
+}
+
+input:checked + .slider {
+    background-color: var(--link-color);
+}
+
+input:checked + .slider::before {
+    transform: translateX(26px);
+}
+
+body.dark-theme input:checked + .slider {
+    background-color: var(--list-bg);
+}
+
+.slider.round {
+    border-radius: 34px;
+}
+
+.slider.round::before {
+    border-radius: 50%;
+}
+
+/* Убедиться, что основной контент находится на базовом слое */
+.content-wrapper, body {
+    position: relative;
+    z-index: 0;
+}
+
+/* Заголовок/панель авторизации поверх всего */
+#authHeaderContainer {
+    z-index: 1000; /* поверх контента */
+}
+
+/* Быстрый безопасный фикс для видимых разделительных линий (если линия — <hr> или .divider) */
+hr, .divider {
+    display: none !important;
+}
+
+/* Если линия — псевдоэлемент какого-то блока, попробуйте перекрыть её:
+   пример для случая когда линия идёт от ::before у .container */
+.container::before,
+.mindmap-container::before {
+    display: none !important;
 }

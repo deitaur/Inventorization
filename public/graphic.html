@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Графический режим</title>
+    <link rel="stylesheet" href="graphic.css">
+</head>
+<body class="dark-theme">
+    <button class="back-btn" onclick="window.location.href='index.html'">
+        ← На главную
+    </button>
+    
+    <div id="graphic-container"></div>
+    
+    <div class="controls-panel">
+        <div class="menu-category">
+            <h3>Меню — Вещи</h3>
+            <button class="add-btn">Добавить фигуру</button>
+            <button class="add-btn">Добавить текст</button>
+        </div>
+        
+        <div class="menu-category">
+            <h3>Меню — Хранение</h3>
+            <button id="add-room-btn" class="add-btn">Добавить комнату</button>
+        </div>
+        
+        <div class="menu-category">
+            <h3>Действия</h3>
+            <button class="export-btn">Экспорт</button>
+            <button class="delete-btn">Удалить выбранное</button>
+        </div>
+    </div>
+    
+   
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="graphic-script.js"></script>
+</body>
+</html>

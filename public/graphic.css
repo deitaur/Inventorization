@@ -1,0 +1,257 @@
+/* ======================================
+   ОБЩИЕ СТИЛИ И ПЕРЕМЕННЫЕ
+   ====================================== */
+* {
+    transition: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease, box-shadow 0.5s ease;
+}
+
+:root {
+    /* Цвета для СВЕТЛОЙ темы */
+    --primary-color: #55aaff;
+    --text-color: #1a1a1a;
+    --container-bg: #fff;
+    --border-color: #e3e3e3;
+    --list-hover-bg: #e3e3e3;
+    --active-shadow: rgba(0, 122, 255, 0.5);
+    
+    --btn-bg: #e3e3e3;
+    --btn-hover-bg: #d4d4d4;
+    --btn-text-color: #1d1d1f; 
+    
+    --del-btn-bg: #ff3b30;
+    --del-btn-hover-bg: #c91c12;
+    --del-btn-text-color: #fff;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    margin: 20px;
+    background-color: var(--container-bg);
+    color: var(--text-color);
+}
+
+/* ======================================
+   СТИЛИ ДЛЯ ТЁМНОЙ ТЕМЫ (ZBrush-стиль)
+   ====================================== */
+body.dark-theme {
+    --primary-color: #3b8e9b;
+    --text-color: #c0c0c0;
+    --container-bg: #232323;
+    --border-color: #404040;
+    --list-hover-bg: #404040;
+    --active-shadow: rgba(59, 142, 155, 0.5);
+    
+    --btn-bg: #404040;
+    --btn-hover-bg: #555555;
+    --btn-text-color: #c0c0c0;
+
+    --del-btn-bg: #aa3333;
+    --del-btn-hover-bg: #992222;
+    --del-btn-text-color: #fff;
+}
+
+/* ======================================
+   ГРАФИЧЕСКИЙ РЕДАКТОР
+   ====================================== */
+.room, .graphic-item {
+    transition: none !important;
+}
+
+#graphic-container {
+    position: relative;
+    width: 100%;
+    height: 800px;
+    border: 1px solid var(--border-color);
+    margin: 0 auto;
+    overflow: hidden;
+    background-color: var(--container-bg);
+}
+
+/* ======================================
+   ПАНЕЛЬ УПРАВЛЕНИЯ
+   ====================================== */
+.controls-panel {
+    position: absolute;
+    right: 20px;
+    top: 20px;
+    width: 160px;
+
+    background-color: var(--container-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 8px; /* Добавляем скругление для "пузыря" */
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2); /* Лёгкая тень */
+
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 5px;
+    z-index: 100;
+    cursor: grab;
+}
+
+.menu-category h3 {
+    margin: 0 0 5px 0;
+    font-size: 0.9em;
+    font-weight: normal;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 5px;
+}
+
+.menu-category button {
+    width: 100%;
+    padding: 4px 8px;
+    margin-bottom: 2px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px; /* Мягкие скругления */
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* Лёгкая тень для кнопок */
+    cursor: pointer;
+    font-weight: 400; /* Тонкий шрифт Inter */
+    font-size: 0.75em; /* Делаем шрифт чуть меньше */
+}
+
+.add-btn, .export-btn {
+    background-color: var(--btn-bg);
+    color: var(--btn-text-color);
+}
+
+.add-btn:hover, .export-btn:hover {
+    background-color: var(--btn-hover-bg);
+    filter: none;
+}
+
+.delete-btn {
+    background-color: var(--del-btn-bg);
+    color: var(--del-btn-text-color);
+}
+
+.delete-btn:hover {
+    background-color: var(--del-btn-hover-bg);
+}
+
+.back-btn {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    padding: 10px 15px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    background-color: var(--container-bg);
+    color: var(--text-color);
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    z-index: 20;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.back-btn:hover {
+    background-color: var(--list-hover-bg);
+}
+
+.active {
+    cursor: grabbing;
+    box-shadow: 0 0 10px var(--active-shadow);
+}
+.graphic-item {
+    position: absolute;
+    padding: 10px;
+    border: 1px solid var(--text-color);
+    background-color: var(--container-bg);
+    color: var(--text-color);
+    cursor: grab;
+    border-radius: 4px;
+    user-select: none;
+    -webkit-user-select: none;
+    z-index: 10;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+.room {
+    position: absolute;
+    min-width: 200px;
+    min-height: 200px;
+    border: 3px dashed var(--primary-color);
+    background-color: rgba(80, 250, 123, 0.1);
+    user-select: none;
+    z-index: 5;
+    overflow: visible;
+    border-radius: 4px;
+}
+.resize-handle {
+    position: absolute;
+    z-index: 15;
+}
+
+.resize-handle::before {
+    content: "";
+    position: absolute;
+    background-color: transparent;
+    width: 40px;
+    height: 40px;
+    transform: translate(-50%, -50%);
+    z-index: 1;
+}
+
+.resize-handle::after {
+    content: "";
+    position: absolute;
+    background-color: var(--primary-color);
+    transition: background-color 0.1s ease-in-out;
+    z-index: 2;
+}
+
+.resize-handle:hover::after {
+    background-color: red;
+}
+
+.resize-handle.dragging::after {
+    opacity: 0;
+    transition: none;
+}
+
+.top-handle {
+    top: -5px;
+    left: 50%;
+    cursor: ns-resize;
+}
+
+.top-handle::after {
+    width: 100px;
+    height: 2px;
+    transform: translate(-50%, -50%);
+}
+
+.right-handle {
+    right: -5px;
+    top: 50%;
+    cursor: ew-resize;
+}
+
+.right-handle::after {
+    width: 2px;
+    height: 100px;
+    transform: translate(-50%, -50%);
+}
+
+.bottom-handle {
+    bottom: -5px;
+    left: 50%;
+    cursor: ns-resize;
+}
+
+.bottom-handle::after {
+    width: 100px;
+    height: 2px;
+    transform: translate(-50%, -50%);
+}
+
+.left-handle {
+    left: -5px;
+    top: 50%;
+    cursor: ew-resize;
+}
+
+.left-handle::after {
+    width: 2px;
+    height: 100px;
+    transform: translate(-50%, -50%);
+}

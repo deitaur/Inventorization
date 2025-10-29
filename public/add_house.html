@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Добавьте ваш первый Дом</title>
+    <link rel="stylesheet" href="styles.css"> 
+</head>
+<body class="center-content">
+    <div class="container add-house-page">
+        <h1>С чего начнем?</h1>
+        <p>Пожалуйста, добавьте ваш первый дом, чтобы начать инвентаризацию.</p>
+        
+        <form id="addItemForm" class="add-form">
+            <input type="hidden" id="type" value="house">
+            
+            <div class="form-group">
+                <label for="name">Название Дома:</label>
+                <input type="text" id="name" required placeholder="Мой дом, Квартира на Ленина 5">
+            </div>
+            
+            <button type="submit" class="add-button">Создать Дом</button>
+        </form>
+
+        <p id="errorMessage" class="error-message"></p>
+    </div>
+
+    <script src="index.js"></script> 
+</body>
+</html>

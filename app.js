@@ -3,6 +3,25 @@ const { Pool } = require('pg');
 const path = require('path');
 const multer = require('multer');
 const ExcelJS = require('exceljs');
+const passport = require('passport');
+const GoogleStrategy = require('passport-google-oauth20').Strategy;
+const session = require('express-session');
+// ===================================
+// КРИТИЧЕСКИЙ ФИКС: ЗАГРУЗКА И ОБЪЯВЛЕНИЕ ПЕРЕМЕННЫХ
+// ===================================
+require('dotenv').config(); 
+
+const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
+const GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET;
+const CALLBACK_URL = 'http://localhost:3000/auth/google/callback'; 
+const SESSION_SECRET = process.env.SESSION_SECRET || 'b7e6f1c2a4d9e8f0f5a6b7c8d9e0f1dksfwaaaaaadasd2f3a4';
+
+// Проверка, что ID загружен корректно
+console.log('Client ID загружен:', GOOGLE_CLIENT_ID ? 'Да' : 'Нет'); 
+if (!GOOGLE_CLIENT_ID) {
+    console.warn("ВНИМАНИЕ: GOOGLE_CLIENT_ID отсутствует в .env! Авторизация не будет работать.");
+}
+// ===================================
 
 const app = express();
 
@@ -11,27 +30,68 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 // Настройка подключения к базе данных
 const pool = new Pool({
-    user: 'my_app_user',
-    host: 'localhost',
-    database: 'my_app_db1',
-    password: '123129',
-    port: 5432,
+    user: process.env.DB_USER, 
+    host: process.env.DB_HOST,
+    database: process.env.DB_DATABASE,
+    password: process.env.DB_PASSWORD,
+    port: process.env.DB_PORT,
 });
 
 // Настройка multer для временного хранения файлов в памяти
 const storage = multer.memoryStorage();
 const upload = multer({ storage: storage });
 
-// Вспомогательная функция для поиска ID по имени
-async function findId(tableName, name) {
+// ======================================
+// ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ДЛЯ PASSPORT
+// ======================================
+
+// 1. Поиск пользователя по Google ID
+async function findUserByGoogleId(googleId) {
+    const result = await pool.query('SELECT * FROM users WHERE google_id = $1', [googleId]);
+    return result.rows[0];
+}
+
+// 2. Создание нового пользователя
+async function createUser(userData) {
+    const { google_id, email, name } = userData;
+    const result = await pool.query(
+        'INSERT INTO users(google_id, email, name) VALUES($1, $2, $3) RETURNING id, google_id, email, name', 
+        [google_id, email, name]
+    );
+    return result.rows[0];
+}
+
+// 3. Поиск пользователя по внутреннему ID (для deserializeUser)
+async function findUserById(id) {
+    const result = await pool.query('SELECT id, name FROM users WHERE id = $1', [id]);
+    return result.rows[0];
+}
+
+// Вспомогательная функция для поиска ID по имени (теперь УЧИТЫВАЕТ user_id для items!)
+async function findId(tableName, name, userId) {
     if (!name) return null;
-    const result = await pool.query(`SELECT id FROM ${tableName} WHERE name = $1`, [name]);
+    
+    // КЛЮЧЕВОЕ ИСПРАВЛЕНИЕ: Всегда используем user_id для поиска по имени, 
+    // чтобы предотвратить ссылку на чужие элементы, кроме items, где это может быть не нужно, 
+    // но в целях импорта лучше использовать
+    let query = `SELECT id FROM ${tableName} WHERE name = $1`;
+    let params = [name];
+    
+    if (tableName === 'houses' || tableName === 'rooms' || tableName === 'items') { 
+        // ИСПРАВЛЕНИЕ: Добавляем user_id для items!
+        query = `SELECT id FROM ${tableName} WHERE name = $1 AND user_id = $2`;
+        params = [name, userId];
+    }
+    
+    const result = await pool.query(query, params);
     return result.rows.length > 0 ? result.rows[0].id : null;
 }
 
-// Вспомогательная функция для построения пути
+// Вспомогательная функция для построения пути (нужно убедиться, что она не возвращает чужие данные)
 async function buildPath(itemId) {
-    let path = [];
+    // NOTE: Здесь не добавляем user_id, так как мы полагаемся, что itemId уже получен 
+    // из безопасного search-роута, который фильтрует по user_id.
+    const path = [];
     let currentId = itemId;
     let limit = 10;
     while (currentId && limit > 0) {
@@ -61,14 +121,144 @@ async function buildPath(itemId) {
     return path.join(' > ');
 }
 
+
+// ======================================
+// НАСТРОЙКА PASSPORT И СЕССИЙ
+// ======================================
+
+app.use(session({
+    secret: SESSION_SECRET,
+    resave: false,
+    saveUninitialized: true,
+    cookie: { secure: false } 
+}));
+app.use(passport.initialize());
+app.use(passport.session());
+
+// --------------------------------------
+// 1. СТРАТЕГИЯ GOOGLE
+// --------------------------------------
+
+passport.use(new GoogleStrategy({
+    clientID: GOOGLE_CLIENT_ID,
+    clientSecret: GOOGLE_CLIENT_SECRET,
+    callbackURL: CALLBACK_URL
+},
+async function(accessToken, refreshToken, profile, done) {
+    try {
+        const googleId = profile.id;
+        const email = profile.emails[0].value;
+        const name = profile.displayName;
+        
+        let user = await findUserByGoogleId(googleId);
+
+        if (user) {
+            return done(null, user);
+        } else {
+            const newUser = await createUser({
+                google_id: googleId,
+                email: email,
+                name: name
+            });
+            return done(null, newUser);
+        }
+    } catch (error) {
+        console.error('Ошибка авторизации/БД:', error.stack);
+        return done(error, null);
+    }
+}));
+
+// --------------------------------------
+// 2. СЕРИАЛИЗАЦИЯ/ДЕСЕРИАЛИЗАЦИЯ
+// --------------------------------------
+
+passport.serializeUser((user, done) => {
+    done(null, user.id); 
+});
+
+passport.deserializeUser(async (id, done) => {
+    try {
+        const user = await findUserById(id);
+        done(null, user); 
+    } catch (error) {
+        done(error, null);
+    }
+});
+
+// --------------------------------------
+// 3. МАРШРУТЫ АВТОРИЗАЦИИ
+// --------------------------------------
+
+app.get('/auth/google',
+    passport.authenticate('google', { 
+        scope: ['profile', 'email']
+    })
+);
+
+app.get('/auth/google/callback',
+    passport.authenticate('google', { 
+        failureRedirect: '/' 
+    }),
+    (req, res) => {
+        res.redirect('/'); 
+    }
+);
+
+app.get('/logout', (req, res, next) => {
+    req.logout((err) => {
+        if (err) { return next(err); }
+        res.redirect('/');
+    });
+});
+
+// ======================================
+// ФУНКЦИЯ ПРОВЕРКИ АВТОРИЗАЦИИ (МИДЛВАР)
+// ======================================
+
+function ensureAuthenticated(req, res, next) {
+    if (req.isAuthenticated()) {
+        return next();
+    }
+    // Если пользователь не авторизован, добавляем роут для фронтенда /api/check-auth
+    res.status(401).json({ error: 'Необходима авторизация' });
+}
+
+// ======================================
+// ДОБАВЛЕНИЕ РОУТА ДЛЯ ПРОВЕРКИ АУТЕНТИФИКАЦИИ
+// ======================================
+
+app.get('/api/check-auth', (req, res) => {
+    if (req.isAuthenticated()) {
+        res.status(200).json({ authenticated: true, user: { id: req.user.id, name: req.user.name } });
+    } else {
+        res.status(401).json({ authenticated: false });
+    }
+});
+
 // =========================================================
-// CRUD роуты для Houses
+// ОСНОВНЫЕ РОУТЫ
 // =========================================================
 
-// GET /api/houses
-app.get('/api/houses', async (req, res) => {
+// Роут для главной страницы (ВАЖНО: теперь он просто отдает HTML)
+app.get('/', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
+
+// Пример роута для проверки авторизации (защищен)
+app.get('/profile', ensureAuthenticated, (req, res) => {
+    res.send(`Привет, ${req.user.name}! Твой внутренний ID: ${req.user.id}`);
+});
+
+
+// =========================================================
+// CRUD роуты для Houses (Обновлено: фильтрация по user_id)
+// =========================================================
+
+// GET /api/houses (ФИЛЬТРАЦИЯ)
+app.get('/api/houses', ensureAuthenticated, async (req, res) => {
     try {
-        const result = await pool.query('SELECT * FROM houses');
+        const userId = req.user.id;
+        const result = await pool.query('SELECT * FROM houses WHERE user_id = $1', [userId]);
         res.status(200).json(result.rows);
     } catch (err) {
         console.error(err.stack);
@@ -76,25 +266,38 @@ app.get('/api/houses', async (req, res) => {
     }
 });
 
-// POST /api/houses
-app.post('/api/houses', async (req, res) => {
+// POST /api/houses (ДОБАВЛЕНИЕ user_id и ИСПРАВЛЕНИЕ db.query на pool.query)
+
+app.post('/api/houses', ensureAuthenticated, async (req, res) => {
     try {
         const { name } = req.body;
-        const newHouse = await pool.query('INSERT INTO houses(name) VALUES($1) RETURNING *', [name]);
-        res.status(201).json(newHouse.rows[0]);
+        const userId = req.user.id; 
+
+        if (!userId) {
+            return res.status(401).json({ error: 'Пользователь не аутентифицирован.' });
+        }
+        
+        // КЛЮЧЕВОЕ ИСПРАВЛЕНИЕ: Замена db.query на pool.query
+        const result = await pool.query( 
+            'INSERT INTO houses (user_id, name) VALUES ($1, $2) RETURNING id',
+            [userId, name] 
+        );
+
+        res.status(201).json({ id: result.rows[0].id, name });
     } catch (err) {
-        console.error(err.stack);
-        res.status(500).json({ error: 'Ошибка при добавлении дома.' });
+        console.error('Ошибка при добавлении дома:', err);
+        res.status(500).json({ error: 'Ошибка сервера при добавлении дома.' });
     }
 });
 
-// DELETE /api/houses/:id
-app.delete('/api/houses/:id', async (req, res) => {
+// DELETE /api/houses/:id (ФИЛЬТРАЦИЯ)
+app.delete('/api/houses/:id', ensureAuthenticated, async (req, res) => {
     try {
         const { id } = req.params;
-        const result = await pool.query('DELETE FROM houses WHERE id = $1 RETURNING *', [id]);
+        const userId = req.user.id;
+        const result = await pool.query('DELETE FROM houses WHERE id = $1 AND user_id = $2 RETURNING *', [id, userId]);
         if (result.rowCount === 0) {
-            return res.status(404).json({ error: 'Дом не найден.' });
+            return res.status(404).json({ error: 'Дом не найден или не принадлежит вам.' });
         }
         res.status(200).json({ message: 'Дом успешно удален.' });
     } catch (err) {
@@ -103,18 +306,63 @@ app.delete('/api/houses/:id', async (req, res) => {
     }
 });
 
+// PUT /api/houses/:id (ФИЛЬТРАЦИЯ)
+app.put('/api/houses/:id', ensureAuthenticated, async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { name } = req.body;
+        const userId = req.user.id;
+        const result = await pool.query('UPDATE houses SET name = $1 WHERE id = $2 AND user_id = $3 RETURNING *', [name, id, userId]);
+        if (result.rowCount === 0) {
+            return res.status(404).json({ error: 'Дом не найден или не принадлежит вам.' });
+        }
+        res.status(200).json(result.rows[0]);
+    } catch (err) {
+        console.error(err.stack);
+        res.status(500).json({ error: 'Ошибка при обновлении дома.' });
+    }
+});
+
+// GET /api/houses/:id (ПОИСК ПО ID И ФИЛЬТРАЦИЯ)
+app.get('/api/houses/:id', ensureAuthenticated, async (req, res) => {
+    try {
+        const { id } = req.params;
+        const userId = req.user.id;
+        const result = await pool.query('SELECT * FROM houses WHERE id = $1 AND user_id = $2', [id, userId]);
+        if (result.rowCount === 0) {
+            return res.status(404).json({ error: 'Дом не найден или не принадлежит вам.' });
+        }
+        res.status(200).json(result.rows[0]);
+    } catch (err) {
+        console.error(err.stack);
+        res.status(500).json({ error: 'Ошибка сервера.' });
+    }
+});
+
+
 // =========================================================
-// CRUD роуты для Rooms
+// CRUD роуты для Rooms (Обновлено: фильтрация по user_id)
 // =========================================================
 
-// GET /api/rooms
-app.get('/api/rooms', async (req, res) => {
+// GET /api/rooms (ФИЛЬТРАЦИЯ)
+app.get('/api/rooms', ensureAuthenticated, async (req, res) => {
     try {
         const { house_id } = req.query;
+        const userId = req.user.id;
+        
         if (!house_id) {
-            return res.status(400).json({ error: 'Не указан ID дома.' });
+            // Получаем все комнаты пользователя, если house_id не указан
+            const result = await pool.query('SELECT * FROM rooms WHERE user_id = $1', [userId]);
+            return res.status(200).json(result.rows);
         }
-        const result = await pool.query('SELECT * FROM rooms WHERE house_id = $1', [house_id]);
+
+        // Проверяем, принадлежит ли дом пользователю, прежде чем искать комнаты в нем
+        const houseCheck = await pool.query('SELECT id FROM houses WHERE id = $1 AND user_id = $2', [house_id, userId]);
+        if (houseCheck.rowCount === 0) {
+            return res.status(403).json({ error: 'Дом не найден или не принадлежит вам.' });
+        }
+        
+        const result = await pool.query('SELECT * FROM rooms WHERE house_id = $1 AND user_id = $2', [house_id, userId]);
         res.status(200).json(result.rows);
     } catch (err) {
         console.error(err.stack);
@@ -122,11 +370,19 @@ app.get('/api/rooms', async (req, res) => {
     }
 });
 
-// POST /api/rooms
-app.post('/api/rooms', async (req, res) => {
+// POST /api/rooms (ДОБАВЛЕНИЕ user_id и проверка house_id)
+app.post('/api/rooms', ensureAuthenticated, async (req, res) => {
     try {
         const { name, house_id } = req.body;
-        const newRoom = await pool.query('INSERT INTO rooms(name, house_id) VALUES($1, $2) RETURNING *', [name, house_id]);
+        const userId = req.user.id;
+        
+        // Проверка, принадлежит ли дом пользователю
+        const houseCheck = await pool.query('SELECT id FROM houses WHERE id = $1 AND user_id = $2', [house_id, userId]);
+        if (houseCheck.rowCount === 0) {
+            return res.status(403).json({ error: 'Невозможно добавить комнату: Дом не найден или не принадлежит вам.' });
+        }
+        
+        const newRoom = await pool.query('INSERT INTO rooms(name, house_id, user_id) VALUES($1, $2, $3) RETURNING *', [name, house_id, userId]);
         const roomData = newRoom.rows[0];
         roomData.type = 'room';
         res.status(201).json(roomData);
@@ -136,13 +392,14 @@ app.post('/api/rooms', async (req, res) => {
     }
 });
 
-// DELETE /api/rooms/:id
-app.delete('/api/rooms/:id', async (req, res) => {
+// DELETE /api/rooms/:id (ФИЛЬТРАЦИЯ)
+app.delete('/api/rooms/:id', ensureAuthenticated, async (req, res) => {
     try {
         const { id } = req.params;
-        const result = await pool.query('DELETE FROM rooms WHERE id = $1 RETURNING *', [id]);
+        const userId = req.user.id;
+        const result = await pool.query('DELETE FROM rooms WHERE id = $1 AND user_id = $2 RETURNING *', [id, userId]);
         if (result.rowCount === 0) {
-            return res.status(404).json({ error: 'Комната не найдена.' });
+            return res.status(404).json({ error: 'Комната не найдена или не принадлежит вам.' });
         }
         res.status(200).json({ message: 'Комната успешно удалена.' });
     } catch (err) {
@@ -151,25 +408,55 @@ app.delete('/api/rooms/:id', async (req, res) => {
     }
 });
 
+// PUT /api/rooms/:id (ФИЛЬТРАЦИЯ)
+app.put('/api/rooms/:id', ensureAuthenticated, async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { name } = req.body;
+        const userId = req.user.id;
+        const result = await pool.query('UPDATE rooms SET name = $1 WHERE id = $2 AND user_id = $3 RETURNING *', [name, id, userId]);
+        if (result.rowCount === 0) {
+            return res.status(404).json({ error: 'Комната не найдена или не принадлежит вам.' });
+        }
+        res.status(200).json(result.rows[0]);
+    } catch (err) {
+        console.error(err.stack);
+        res.status(500).json({ error: 'Ошибка при обновлении комнаты.' });
+    }
+});
+
+
 // =========================================================
-// CRUD роуты для Items
+// CRUD роуты для Items (Обновлено: фильтрация по user_id)
 // =========================================================
 
-// GET /api/items
-app.get('/api/items', async (req, res) => {
+// GET /api/items (ФИЛЬТРАЦИЯ)
+app.get('/api/items', ensureAuthenticated, async (req, res) => {
     try {
         const { room_id, parent_item_id } = req.query;
-        let query = 'SELECT * FROM items WHERE ';
-        let params = [];
+        const userId = req.user.id;
+        let query = 'SELECT * FROM items WHERE user_id = $1';
+        let params = [userId];
 
         if (room_id) {
-            query += 'room_id = $1 AND parent_item_id IS NULL';
+            query += ' AND room_id = $2 AND parent_item_id IS NULL';
             params.push(room_id);
+            // Проверка принадлежности комнаты пользователю
+            const roomCheck = await pool.query('SELECT id FROM rooms WHERE id = $1 AND user_id = $2', [room_id, userId]);
+            if (roomCheck.rowCount === 0) {
+                return res.status(403).json({ error: 'Комната не найдена или не принадлежит вам.' });
+            }
         } else if (parent_item_id) {
-            query += 'parent_item_id = $1';
+            query += ' AND parent_item_id = $2';
             params.push(parent_item_id);
+            // Проверка принадлежности родительского предмета пользователю
+            const itemCheck = await pool.query('SELECT id FROM items WHERE id = $1 AND user_id = $2', [parent_item_id, userId]);
+            if (itemCheck.rowCount === 0) {
+                return res.status(403).json({ error: 'Родительский предмет не найден или не принадлежит вам.' });
+            }
         } else {
-            return res.status(400).json({ error: 'Не указан ID комнаты или предмета.' });
+            // Если ни того, ни другого нет, возвращаем все предметы пользователя, привязанные к комнатам:
+            query += ' AND room_id IS NOT NULL AND parent_item_id IS NULL';
         }
 
         const result = await pool.query(query, params);
@@ -180,21 +467,34 @@ app.get('/api/items', async (req, res) => {
     }
 });
 
-// POST /api/items
-app.post('/api/items', async (req, res) => {
-    const { name, type, description, room_id, parent_item_id } = req.body;
+// POST /api/items (ДОБАВЛЕНИЕ user_id и проверка принадлежности)
+app.post('/api/items', ensureAuthenticated, async (req, res) => {
+    const { name, type, description, room_id, parent_item_id } = req.body; 
+    const userId = req.user.id;
     try {
-        // Убедитесь, что 'type' находится в деструктуризации объекта req.body
-        const { name, type, description, room_id, parent_item_id } = req.body; 
-
         if (!room_id && !parent_item_id) {
             return res.status(400).json({ error: 'Предмет должен находиться либо в комнате, либо в другом предмете.' });
         }
 
+        if (room_id) {
+            // Проверка, принадлежит ли комната пользователю
+            const roomCheck = await pool.query('SELECT id FROM rooms WHERE id = $1 AND user_id = $2', [room_id, userId]);
+            if (roomCheck.rowCount === 0) {
+                return res.status(403).json({ error: 'Комната не найдена или не принадлежит вам.' });
+            }
+        }
+        
+        if (parent_item_id) {
+            // Проверка, принадлежит ли родительский предмет пользователю
+            const itemCheck = await pool.query('SELECT id FROM items WHERE id = $1 AND user_id = $2', [parent_item_id, userId]);
+            if (itemCheck.rowCount === 0) {
+                return res.status(403).json({ error: 'Родительский предмет не найден или не принадлежит вам.' });
+            }
+        }
+
         const newItem = await pool.query(
-            // Передайте 'type' в запрос
-            'INSERT INTO items(name, type, description, room_id, parent_item_id) VALUES($1, $2, $3, $4, $5) RETURNING *',
-            [name, type, description, room_id, parent_item_id]
+            'INSERT INTO items(name, type, description, room_id, parent_item_id, user_id) VALUES($1, $2, $3, $4, $5, $6) RETURNING *',
+            [name, type, description, room_id, parent_item_id, userId]
         );
         res.status(201).json(newItem.rows[0]);
     } catch (err) {
@@ -203,13 +503,14 @@ app.post('/api/items', async (req, res) => {
     }
 });
 
-// DELETE /api/items/:id
-app.delete('/api/items/:id', async (req, res) => {
+// DELETE /api/items/:id (ФИЛЬТРАЦИЯ)
+app.delete('/api/items/:id', ensureAuthenticated, async (req, res) => {
     try {
         const { id } = req.params;
-        const result = await pool.query('DELETE FROM items WHERE id = $1 RETURNING *', [id]);
+        const userId = req.user.id;
+        const result = await pool.query('DELETE FROM items WHERE id = $1 AND user_id = $2 RETURNING *', [id, userId]);
         if (result.rowCount === 0) {
-            return res.status(404).json({ error: 'Предмет не найден.' });
+            return res.status(404).json({ error: 'Предмет не найден или не принадлежит вам.' });
         }
         res.status(200).json({ message: 'Предмет успешно удален.' });
     } catch (err) {
@@ -218,31 +519,45 @@ app.delete('/api/items/:id', async (req, res) => {
     }
 });
 
-// =========================================================
-// GET /api/houses/:id
-app.get('/api/houses/:id', async (req, res) => {
+// PUT /api/items/:id (ФИЛЬТРАЦИЯ)
+app.put('/api/items/:id', ensureAuthenticated, async (req, res) => {
     try {
         const { id } = req.params;
-        const result = await pool.query('SELECT * FROM houses WHERE id = $1', [id]);
+        const { name } = req.body;
+        const userId = req.user.id;
+        const result = await pool.query('UPDATE items SET name = $1 WHERE id = $2 AND user_id = $3 RETURNING *', [name, id, userId]);
         if (result.rowCount === 0) {
-            return res.status(404).json({ error: 'Дом не найден.' });
+            return res.status(404).json({ error: 'Предмет не найден или не принадлежит вам.' });
         }
         res.status(200).json(result.rows[0]);
     } catch (err) {
         console.error(err.stack);
-        res.status(500).json({ error: 'Ошибка сервера.' });
+        res.status(500).json({ error: 'Ошибка при обновлении предмета.' });
     }
 });
 
-// GET /api/ghost_locations
-app.get('/api/ghost_locations', async (req, res) => {
+
+// =========================================================
+// Ghost Locations (Обновлено: фильтрация по user_id)
+// =========================================================
+
+// GET /api/ghost_locations (ФИЛЬТРАЦИЯ)
+app.get('/api/ghost_locations', ensureAuthenticated, async (req, res) => {
     try {
         const { item_id } = req.query;
+        const userId = req.user.id;
+
         if (!item_id) {
             return res.status(400).json({ error: 'Не указан ID предмета.' });
         }
         
-        const result = await pool.query('SELECT location_name FROM ghost_locations WHERE item_id = $1', [item_id]);
+        // Проверяем, принадлежит ли предмет пользователю
+        const itemCheck = await pool.query('SELECT id FROM items WHERE id = $1 AND user_id = $2', [item_id, userId]);
+        if (itemCheck.rowCount === 0) {
+            return res.status(403).json({ error: 'Предмет не найден или не принадлежит вам.' });
+        }
+
+        const result = await pool.query('SELECT location_name FROM ghost_locations WHERE item_id = $1 AND user_id = $2', [item_id, userId]);
         
         res.status(200).json({ locations: result.rows });
     } catch (err) {
@@ -251,15 +566,23 @@ app.get('/api/ghost_locations', async (req, res) => {
     }
 });
 
-// POST /api/ghost_locations
-app.post('/api/ghost_locations', async (req, res) => {
+// POST /api/ghost_locations (ДОБАВЛЕНИЕ user_id)
+app.post('/api/ghost_locations', ensureAuthenticated, async (req, res) => {
     try {
         const { item_id, location_name } = req.body;
+        const userId = req.user.id;
+        
         if (!item_id || !location_name) {
             return res.status(400).json({ error: 'Отсутствует ID предмета или название места.' });
         }
+
+        // Проверяем, принадлежит ли предмет пользователю
+        const itemCheck = await pool.query('SELECT id FROM items WHERE id = $1 AND user_id = $2', [item_id, userId]);
+        if (itemCheck.rowCount === 0) {
+            return res.status(403).json({ error: 'Предмет не найден или не принадлежит вам.' });
+        }
         
-        const result = await pool.query('INSERT INTO ghost_locations (item_id, location_name) VALUES ($1, $2) RETURNING id', [item_id, location_name]);
+        const result = await pool.query('INSERT INTO ghost_locations (item_id, location_name, user_id) VALUES ($1, $2, $3) RETURNING id', [item_id, location_name, userId]);
         
         res.status(201).json({ success: true, newId: result.rows[0].id });
     } catch (err) {
@@ -267,18 +590,17 @@ app.post('/api/ghost_locations', async (req, res) => {
         res.status(500).json({ error: 'Ошибка при добавлении места-призрака.' });
     }
 });
+
 // =========================================================
-// Роут для поиска
+// Роут для поиска (Обновлено: фильтрация по user_id)
 // =========================================================
 
-// GET /api/search
-// GET /api/search - Обновленный код
-app.get('/api/search', async (req, res) => {
+// GET /api/search (ФИЛЬТРАЦИЯ)
+app.get('/api/search', ensureAuthenticated, async (req, res) => {
     try {
-        // Извлекаем и name, и id из запроса
         const { name, id } = req.query;
+        const userId = req.user.id;
         
-        // Проверяем, что хотя бы один из параметров присутствует
         if (!name && !id) {
             return res.status(400).json({ error: 'Не указано имя или ID предмета.' });
         }
@@ -286,23 +608,20 @@ app.get('/api/search', async (req, res) => {
         let searchResults;
         
         if (id) {
-            // Если есть ID, делаем точный поиск только по нему
-            searchResults = await pool.query('SELECT id, name, type FROM items WHERE id = $1', [id]);
+            searchResults = await pool.query('SELECT id, name, type, room_id, parent_item_id FROM items WHERE id = $1 AND user_id = $2', [id, userId]);
         } else {
-            // Если ID нет, делаем неточный поиск по имени
-            searchResults = await pool.query('SELECT id, name, type FROM items WHERE name ILIKE $1', [`%${name}%`]);
+            searchResults = await pool.query('SELECT id, name, type, room_id, parent_item_id FROM items WHERE name ILIKE $1 AND user_id = $2', [`%${name}%`, userId]);
         }
 
         if (searchResults.rows.length === 0) {
-            // Меняем статус ответа на 404, если ничего не найдено
             return res.status(404).json({ message: 'Предмет не найден.' });
         }
 
         const foundItemsWithPaths = [];
 
-        // Перебираем найденные элементы и строим для них пути
         for (const item of searchResults.rows) {
-            const path = await buildPath(item.id);
+            // ПРОВЕРКА: Убедитесь, что buildPath работает с объектами pool и не вытягивает чужие данные
+            const path = await buildPath(item.id); 
             foundItemsWithPaths.push({
                 id: item.id,
                 name: item.name,
@@ -319,52 +638,13 @@ app.get('/api/search', async (req, res) => {
     }
 });
 
-// Дополнительный код для `buildPath` (если он еще не определен)
-async function buildPath(itemId) {
-    const path = [];
-    let currentId = itemId;
 
-    // Цикл для прохода по родительским элементам
-    while (currentId) {
-        // Запрос к базе данных для получения информации о текущем элементе
-        const result = await pool.query(
-            'SELECT name, type, room_id, parent_item_id FROM items WHERE id = $1',
-            [currentId]
-        );
-        const item = result.rows[0];
-
-        if (!item) break; // Если элемент не найден, выходим из цикла
-
-        path.unshift(item.name); // Добавляем имя в начало пути
-
-        // Определяем следующий родительский ID
-        if (item.parent_item_id) {
-            currentId = item.parent_item_id;
-        } else if (item.room_id) {
-            // Если у элемента есть room_id, добавляем комнату и дом
-            const roomResult = await pool.query('SELECT name, house_id FROM rooms WHERE id = $1', [item.room_id]);
-            const room = roomResult.rows[0];
-            if (room) {
-                path.unshift(room.name);
-                const houseResult = await pool.query('SELECT name FROM houses WHERE id = $1', [room.house_id]);
-                const house = houseResult.rows[0];
-                if (house) {
-                    path.unshift(house.name);
-                }
-            }
-            currentId = null; // Завершаем путь после дома
-        } else {
-            currentId = null; // Конечный элемент
-        }
-    }
-
-    return path.join(' > ');
-}
 // =========================================================
-// Роуты для импорта/экспорта (полная реализация)
+// Роуты для импорта/экспорта (Обновлено: фильтрация по user_id)
 // =========================================================
 
-app.post('/api/upload-excel', upload.single('excelFile'), async (req, res) => {
+app.post('/api/upload-excel', upload.single('excelFile'), ensureAuthenticated, async (req, res) => {
+    const userId = req.user.id;
     try {
         if (!req.file) {
             return res.status(400).json({ error: 'Файл не загружен.' });
@@ -373,7 +653,7 @@ app.post('/api/upload-excel', upload.single('excelFile'), async (req, res) => {
         const workbook = new ExcelJS.Workbook();
         await workbook.xlsx.load(req.file.buffer);
         const worksheet = workbook.getWorksheet(1);
-        const rows = worksheet.getRows(2, worksheet.rowCount); // Начинаем с 2-й строки, чтобы пропустить заголовок
+        const rows = worksheet.getRows(2, worksheet.rowCount);
 
         const client = await pool.connect();
         try {
@@ -391,29 +671,35 @@ app.post('/api/upload-excel', upload.single('excelFile'), async (req, res) => {
                 let parentItemId = null;
 
                 if (houseName) {
-                    houseId = await findId('houses', houseName);
+                    // Ищем дом, принадлежащий текущему пользователю
+                    houseId = await findId('houses', houseName, userId);
                     if (!houseId) {
-                        const newHouse = await client.query('INSERT INTO houses(name) VALUES($1) RETURNING id', [houseName]);
+                        // Создаем новый дом, привязывая его к пользователю
+                        const newHouse = await client.query('INSERT INTO houses(name, user_id) VALUES($1, $2) RETURNING id', [houseName, userId]);
                         houseId = newHouse.rows[0].id;
                     }
                 }
 
                 if (roomName && houseId) {
-                    roomId = await findId('rooms', roomName);
+                    // Ищем комнату, принадлежащую текущему пользователю
+                    roomId = await findId('rooms', roomName, userId);
                     if (!roomId) {
-                        const newRoom = await client.query('INSERT INTO rooms(name, house_id) VALUES($1, $2) RETURNING id', [roomName, houseId]);
+                        // Создаем новую комнату, привязывая к дому и пользователю
+                        const newRoom = await client.query('INSERT INTO rooms(name, house_id, user_id) VALUES($1, $2, $3) RETURNING id', [roomName, houseId, userId]);
                         roomId = newRoom.rows[0].id;
                     }
                 }
 
                 if (parentItemName) {
-                    parentItemId = await findId('items', parentItemName);
+                    // Ищем родительский предмет ТОЛЬКО среди предметов пользователя
+                    parentItemId = await findId('items', parentItemName, userId);
                 }
 
                 if (name) {
+                    // Вставляем новый предмет, привязывая его к пользователю
                     await client.query(
-                        'INSERT INTO items(name, type, description, room_id, parent_item_id) VALUES($1, $2, $3, $4, $5)',
-                        [name, type, description, roomId, parentItemId]
+                        'INSERT INTO items(name, type, description, room_id, parent_item_id, user_id) VALUES($1, $2, $3, $4, $5, $6)',
+                        [name, type, description, roomId, parentItemId, userId]
                     );
                 }
             }
@@ -431,66 +717,11 @@ app.post('/api/upload-excel', upload.single('excelFile'), async (req, res) => {
     }
 });
 
-//  роут для главной страницы
-app.get('/', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'index.html'));
-});
-// =========================================================
-// PUT роуты для обновления имени
-// =========================================================
-
-// PUT /api/houses/:id
-app.put('/api/houses/:id', async (req, res) => {
+app.get('/api/export-excel', ensureAuthenticated, async (req, res) => {
+    const userId = req.user.id;
     try {
-        const { id } = req.params;
-        const { name } = req.body;
-        const result = await pool.query('UPDATE houses SET name = $1 WHERE id = $2 RETURNING *', [name, id]);
-        if (result.rowCount === 0) {
-            return res.status(404).json({ error: 'Дом не найден.' });
-        }
-        res.status(200).json(result.rows[0]);
-    } catch (err) {
-        console.error(err.stack);
-        res.status(500).json({ error: 'Ошибка при обновлении дома.' });
-    }
-});
-
-// PUT /api/rooms/:id
-app.put('/api/rooms/:id', async (req, res) => {
-    try {
-        const { id } = req.params;
-        const { name } = req.body;
-        const result = await pool.query('UPDATE rooms SET name = $1 WHERE id = $2 RETURNING *', [name, id]);
-        if (result.rowCount === 0) {
-            return res.status(404).json({ error: 'Комната не найдена.' });
-        }
-        res.status(200).json(result.rows[0]);
-    } catch (err) {
-        console.error(err.stack);
-        res.status(500).json({ error: 'Ошибка при обновлении комнаты.' });
-    }
-});
-
-// PUT /api/items/:id
-app.put('/api/items/:id', async (req, res) => {
-    try {
-        const { id } = req.params;
-        const { name } = req.body;
-        const result = await pool.query('UPDATE items SET name = $1 WHERE id = $2 RETURNING *', [name, id]);
-        if (result.rowCount === 0) {
-            return res.status(404).json({ error: 'Предмет не найден.' });
-        }
-        res.status(200).json(result.rows[0]);
-    } catch (err) {
-        console.error(err.stack);
-        res.status(500).json({ error: 'Ошибка при обновлении предмета.' });
-    }
-});
-
-
-app.get('/api/export-excel', async (req, res) => {
-    try {
-        const items = await pool.query('SELECT * FROM items');
+        // Получаем ТОЛЬКО предметы текущего пользователя
+        const items = await pool.query('SELECT * FROM items WHERE user_id = $1', [userId]);
         const workbook = new ExcelJS.Workbook();
         const worksheet = workbook.addWorksheet('Инвентаризация');
 
@@ -509,10 +740,12 @@ app.get('/api/export-excel', async (req, res) => {
             let parentItemName = '';
 
             if (item.room_id) {
-                const room = await pool.query('SELECT name, house_id FROM rooms WHERE id = $1', [item.room_id]);
+                // Проверяем, что комната принадлежит пользователю (хотя по item_id уже должно быть)
+                const room = await pool.query('SELECT name, house_id FROM rooms WHERE id = $1 AND user_id = $2', [item.room_id, userId]);
                 if (room.rows[0]) {
                     roomName = room.rows[0].name;
-                    const house = await pool.query('SELECT name FROM houses WHERE id = $1', [room.rows[0].house_id]);
+                    // Проверяем, что дом принадлежит пользователю
+                    const house = await pool.query('SELECT name FROM houses WHERE id = $1 AND user_id = $2', [room.rows[0].house_id, userId]);
                     if (house.rows[0]) {
                         houseName = house.rows[0].name;
                     }
@@ -520,7 +753,8 @@ app.get('/api/export-excel', async (req, res) => {
             }
 
             if (item.parent_item_id) {
-                const parentItem = await pool.query('SELECT name FROM items WHERE id = $1', [item.parent_item_id]);
+                // Проверяем, что родительский предмет принадлежит пользователю
+                const parentItem = await pool.query('SELECT name FROM items WHERE id = $1 AND user_id = $2', [item.parent_item_id, userId]);
                 if (parentItem.rows[0]) {
                     parentItemName = parentItem.rows[0].name;
                 }
@@ -553,5 +787,4 @@ app.get('/api/export-excel', async (req, res) => {
     }
 });
 
-
-module.exports = { app, pool };
+module.exports = { app, pool, ensureAuthenticated };
