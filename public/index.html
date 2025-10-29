@@ -89,6 +89,30 @@
         </div>
     </div>
     
+    <!-- Поле вставки приглашения (видно на странице входа или в профиле) -->
+<div id="invite-area" style="margin:8px 0;">
+  <label for="inviteInput">Вставьте приглашение / токен:</label>
+  <input id="inviteInput" type="text" placeholder="https://... или TOKEN" style="width:60%; margin-left:8px" />
+  <button id="applyInviteBtn">Применить приглашение</button>
+</div>
+
+<!-- Показываем роль текущего пользователя для открытого дома -->
+<div id="userRoleDisplay" style="margin:8px 0; font-weight:600; color:#333;">Роль: <span id="userRoleText">—</span></div>
+
+<!-- Кнопка "Поделиться домом" — показывайте её внутри панели дома (видна админу) -->
+<div id="house-share-area" style="margin:8px 0; display:none;">
+  <button id="shareHouseBtn">Поделиться домом</button>
+  <select id="shareRoleSelect" style="margin-left:8px;">
+    <option value="viewer">Просмотр</option>
+    <option value="editor">Редактирование</option>
+    <option value="admin">Администратор</option>
+  </select>
+  <div id="inviteResult" style="margin-top:6px; display:none;">
+    <input id="inviteLink" style="width:80%" readonly />
+    <button id="copyInviteBtn">Копировать</button>
+  </div>
+</div>
+    
     <script src="script.js"></script>
 </body>
 </html>

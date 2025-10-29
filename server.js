@@ -1,6 +1,10 @@
 const { app, pool, ensureAuthenticated } = require('./app');
 const port = 3000;
 
+// Подключение маршрутов
+const housesRouter = require('./routes/houses')(pool, ensureAuthenticated);
+app.use('/api/houses', housesRouter);
+
 // Функция для инициализации таблиц
 const initDb = async () => {
     try {
@@ -52,7 +56,7 @@ const initDb = async () => {
             );
         `);
 
-        // 5. ТАБЛИЦА GHOST_LOCATIONS
+        // 5. ТАБЛИЦА GHOST_LOCATIONS (уже есть)
         await client.query(`
             CREATE TABLE IF NOT EXISTS ghost_locations (
                 id SERIAL PRIMARY KEY,
@@ -62,6 +66,54 @@ const initDb = async () => {
                 UNIQUE (item_id, location_name)
             );
         `);
+
+        // ======= НОВОЕ: memberships / invites / notifications / owner_id =======
+        await client.query(`
+            CREATE TABLE IF NOT EXISTS house_memberships (
+                id SERIAL PRIMARY KEY,
+                house_id INTEGER NOT NULL REFERENCES houses(id) ON DELETE CASCADE,
+                user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                role TEXT NOT NULL DEFAULT 'viewer',
+                created_at timestamptz DEFAULT now(),
+                UNIQUE (house_id, user_id)
+            );
+        `);
+
+        await client.query(`
+            CREATE TABLE IF NOT EXISTS house_invites (
+                id SERIAL PRIMARY KEY,
+                house_id INTEGER NOT NULL REFERENCES houses(id) ON DELETE CASCADE,
+                token TEXT NOT NULL UNIQUE,
+                role TEXT NOT NULL DEFAULT 'viewer',
+                created_by INTEGER REFERENCES users(id),
+                expires_at timestamptz,
+                used BOOLEAN DEFAULT false,
+                created_at timestamptz DEFAULT now()
+            );
+        `);
+
+        await client.query(`
+            CREATE TABLE IF NOT EXISTS notifications (
+                id SERIAL PRIMARY KEY,
+                user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                payload JSONB,
+                message TEXT,
+                seen BOOLEAN DEFAULT false,
+                created_at timestamptz DEFAULT now()
+            );
+        `);
+
+        // owner_id для items (если ещё нет)
+        await client.query(`
+            ALTER TABLE items
+            ADD COLUMN IF NOT EXISTS owner_id INTEGER REFERENCES users(id);
+        `);
+
+        // дополнительные индексы (при необходимости)
+        await client.query(`CREATE INDEX IF NOT EXISTS idx_house_invites_token ON house_invites(token);`);
+        await client.query(`CREATE INDEX IF NOT EXISTS idx_house_memberships_house_id ON house_memberships(house_id);`);
+        await client.query(`CREATE INDEX IF NOT EXISTS idx_notifications_user_id ON notifications(user_id);`);
+        // ======= конец нового блока =======
 
         client.release();
         console.log("Таблицы успешно инициализированы или уже существуют.");

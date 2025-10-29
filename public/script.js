@@ -963,6 +963,71 @@ console.error('Ошибка проверки аутентификации:', err
     }
 }
 
+// ======================================
+// РОЛИ И ЧЛЕНСТВО ПОЛЬЗОВАТЕЛЯ
+// ======================================
+let myMemberships = []; // [{house_id, role, house_name}, ...]
+const userRoleTextEl = () => document.getElementById('userRoleText');
+
+// Получить все membership текущего пользователя
+async function fetchMyMemberships() {
+    try {
+        const resp = await fetch('/api/houses/my');
+        if (!resp.ok) return;
+        myMemberships = await resp.json();
+    } catch (e) {
+        console.warn('fetchMyMemberships error', e);
+    }
+}
+
+// Получить роль для конкретного дома (обновляет myMemberships при необходимости)
+async function fetchRoleForHouse(houseId) {
+    try {
+        const resp = await fetch(`/api/houses/${encodeURIComponent(houseId)}/role`);
+        if (!resp.ok) return null;
+        const data = await resp.json();
+        // Обновим локальный кэш если есть роль
+        if (data && data.role) {
+            const idx = myMemberships.findIndex(m => m.house_id === houseId);
+            if (idx === -1) myMemberships.push({ house_id: houseId, role: data.role, house_name: null });
+            else myMemberships[idx].role = data.role;
+        }
+        return data.role || null;
+    } catch (e) {
+        console.warn('fetchRoleForHouse error', e);
+        return null;
+    }
+}
+
+// Обновить отображение роли в UI (использует currentPath)
+async function updateRoleDisplay() {
+    const el = userRoleTextEl();
+    if (!el) return;
+    const houseStep = currentPath && currentPath.slice().reverse().find(s => s.type === 'house');
+    if (!houseStep) {
+        el.textContent = '—';
+        return;
+    }
+    const houseId = houseStep.id;
+    // сначала попытка найти в локальном кэше
+    const cached = myMemberships.find(m => String(m.house_id) === String(houseId));
+    if (cached && cached.role) {
+        el.textContent = cached.role;
+        return;
+    }
+    // иначе запрос на сервер для конкретного дома
+    const role = await fetchRoleForHouse(houseId);
+    el.textContent = role || 'нет доступа';
+}
+
+// Инициировать загрузку ролей при старте и предоставить функцию для ручного обновления.
+// Рекомендуется вызывать updateRoleDisplay() после навигации (например в showRooms/showHouse).
+document.addEventListener('DOMContentLoaded', () => {
+    fetchMyMemberships().then(() => updateRoleDisplay());
+    // экспортим для использования в других скриптах
+    window.updateRoleDisplay = updateRoleDisplay;
+    window.myMemberships = myMemberships;
+});
 
 // ======================================
 // ГЛАВНЫЙ БЛОК ЗАПУСКА СКРИПТА
@@ -1122,6 +1187,15 @@ function initDomElements() {
     userDropdownMenu = document.getElementById('userDropdownMenu');
     userNameDisplay = document.getElementById('userNameDisplay');
     addToStagingAreaCheckbox = document.getElementById('addToStagingArea');
+
+    // расширение initDomElements — добавим новые элементы
+    inviteInput = document.getElementById('inviteInput');
+    applyInviteBtn = document.getElementById('applyInviteBtn');
+    shareHouseBtn = document.getElementById('shareHouseBtn');
+    shareRoleSelect = document.getElementById('shareRoleSelect');
+    inviteResult = document.getElementById('inviteResult');
+    inviteLink = document.getElementById('inviteLink');
+    copyInviteBtn = document.getElementById('copyInviteBtn');
 }
 
 // Простая реализация showHouses (нужна для начального рендера)
@@ -1135,3 +1209,221 @@ async function showHouses() {
     if (nameEl) nameEl.focus();
     updateForm();
 }
+
+// Функция отправляет запрос на сервер, чтобы сгенерировать приглашение для дома.
+// Возвращаем invite_url в ответе.
+async function createInvite(houseId, role = 'viewer') {
+    try {
+        const resp = await fetch(`/api/houses/${encodeURIComponent(houseId)}/invite`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ role })
+        });
+        if (!resp.ok) {
+            const err = await resp.json().catch(()=>({ error: 'Ошибка' }));
+            throw new Error(err.error || `Ошибка ${resp.status}`);
+        }
+        const data = await resp.json();
+        return data; // { token, invite_url, expires_at, created_by }
+    } catch (err) {
+        console.error('createInvite error', err);
+        errorMessageEl.textContent = err.message || 'Не удалось создать приглашение';
+        return null;
+    }
+}
+
+// Присоединиться к дому по токену (вызывается после логина или при вводе токена)
+async function joinHouseByInvite(houseId, token) {
+    try {
+        const resp = await fetch(`/api/houses/${encodeURIComponent(houseId)}/join`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ token })
+        });
+        if (!resp.ok) {
+            const err = await resp.json().catch(()=>({ error: 'Ошибка' }));
+            errorMessageEl.textContent = err.error || `Не удалось присоединиться (${resp.status})`;
+            return null;
+        }
+        const result = await resp.json();
+        // После успешного join — перейдём в дом и покажем сообщение
+        if (result && result.house_id) {
+            showRooms(result.house_id, result.house_name || 'Дом');
+        }
+        // показать краткое уведомление пользователю, кто пригласил (если возвращено)
+        if (result && result.invited_by_name) {
+            alert(`Вы присоединились к дому. Пригласил: ${result.invited_by_name}. Роль: ${result.role || 'viewer'}`);
+        } else {
+            alert('Вы успешно присоединились к дому.');
+        }
+        return result;
+    } catch (e) {
+        console.error('joinHouseByInvite error', e);
+        errorMessageEl.textContent = 'Ошибка сети при присоединении к дому.';
+        return null;
+    }
+}
+
+// Обработка вставленного вручную значения поля inviteInput
+async function handleApplyInviteFromField() {
+    const raw = (inviteInput && inviteInput.value || '').trim();
+    if (!raw) return;
+    // поддерживаем как полную ссылку, так и просто token или house_id+token
+    let token = raw;
+    let houseId = null;
+    try {
+        if (raw.startsWith('http')) {
+            const u = new URL(raw);
+            houseId = u.searchParams.get('house_id') || u.searchParams.get('house');
+            token = u.searchParams.get('invite') || u.searchParams.get('token') || token;
+        } else if (raw.includes(':')) {
+            // формат houseId:token
+            const [h, t] = raw.split(':');
+            houseId = h;
+            token = t;
+        }
+    } catch (e) { /* ignore */ }
+
+    if (!houseId) {
+        // если дом не указан — попробуем только токен (сервер может найти по токену)
+        // join endpoint принимает houseId in path, поэтому делаем best-effort: try to find invite by token server-side
+        // мы поддержим route POST /api/houses/join-by-token
+        const resp = await fetch(`/api/houses/join-by-token`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ token })
+        });
+        if (resp.ok) {
+            const data = await resp.json();
+            await joinHouseByInvite(data.house_id, token);
+            return;
+        } else {
+            // fallback: покажем ошибку
+            const err = await resp.json().catch(()=>({ error: 'Ошибка' }));
+            errorMessageEl.textContent = err.error || 'Не удалось применить приглашение';
+            return;
+        }
+    } else {
+        await joinHouseByInvite(houseId, token);
+    }
+}
+
+// UI: создание и показ приглашения (для администратора)
+async function handleShareHouseClick() {
+    const houseStep = currentPath.find(s => s.type === 'house');
+    if (!houseStep) {
+        errorMessageEl.textContent = 'Сначала откройте дом, которым хотите поделиться.';
+        return;
+    }
+    const role = (shareRoleSelect && shareRoleSelect.value) || 'viewer';
+    const res = await createInvite(houseStep.id, role);
+    if (!res) return;
+    if (inviteResult && inviteLink) {
+        inviteResult.style.display = '';
+        inviteLink.value = res.invite_url || `${window.location.origin}/?house_id=${houseStep.id}&invite=${res.token}`;
+    }
+}
+
+// Копирование ссылки в буфер
+function handleCopyInvite() {
+    if (!inviteLink) return;
+    inviteLink.select();
+    try { document.execCommand('copy'); } catch(e) { /* noop */ }
+    copyInviteBtn.textContent = 'Скопировано';
+    setTimeout(()=> copyInviteBtn.textContent = 'Копировать', 1500);
+}
+
+// Небольшая функция опроса уведомлений (пингует /api/notifications)
+let lastNotificationCheck = 0;
+async function pollNotifications() {
+    if (!window.currentUser) return;
+    try {
+        const resp = await fetch('/api/notifications?unread_only=1');
+        if (!resp.ok) return;
+        const notes = await resp.json();
+        if (Array.isArray(notes) && notes.length > 0) {
+            notes.forEach(n => {
+                // краткий toast/alert; можно заменить на nicer UI
+                alert(`Уведомление: ${n.message}`);
+            });
+        }
+    } catch(e) {
+        console.warn('pollNotifications error', e);
+    } finally {
+        setTimeout(pollNotifications, 30_000); // опрашиваем каждые 30s
+    }
+}
+
+// Вставьте привязку событий в DOMContentLoaded (после initDomElements вызова)
+document.addEventListener('DOMContentLoaded', () => {
+    // ...existing initDomElements call ensures inviteInput etc. exist
+    if (applyInviteBtn && inviteInput) applyInviteBtn.addEventListener('click', handleApplyInviteFromField);
+    if (shareHouseBtn) shareHouseBtn.addEventListener('click', handleShareHouseClick);
+    if (copyInviteBtn) copyInviteBtn.addEventListener('click', handleCopyInvite);
+
+    // Если при загрузке в URL есть invite — сохраним и обработаем после auth
+    const params = new URLSearchParams(window.location.search);
+    const inv = params.get('invite') || params.get('token');
+    const hid = params.get('house_id') || params.get('house');
+    if (inv) {
+        // если пользователь уже аутентифицирован, попробуем применить сразу
+        if (window.currentUser) {
+            if (hid) joinHouseByInvite(hid, inv);
+            else {
+                // попытка join-by-token
+                fetch('/api/houses/join-by-token', {
+                    method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ token: inv })
+                }).then(r=>r.ok ? r.json().then(d=>joinHouseByInvite(d.house_id, inv)) : null);
+            }
+        } else {
+            // запомним в поле, чтобы юзер мог нажать Apply после регистрации
+            if (inviteInput) inviteInput.value = inv;
+        }
+    }
+
+    // запустим опрос уведомлений
+    setTimeout(pollNotifications, 5000);
+});
+
+// --- Ensure updateRoleDisplay exists (minimal fallback) ---
+if (typeof updateRoleDisplay !== 'function') {
+    async function updateRoleDisplay() {
+        const el = document.getElementById('userRoleText');
+        if (!el) return;
+        const houseStep = (currentPath || []).slice().reverse().find(s => s.type === 'house');
+        if (!houseStep) { el.textContent = '—'; return; }
+        try {
+            const resp = await fetch(`/api/houses/${encodeURIComponent(houseStep.id)}/role`);
+            if (!resp.ok) { el.textContent = '—'; return; }
+            const data = await resp.json();
+            el.textContent = data && data.role ? data.role : 'нет доступа';
+        } catch (e) {
+            console.warn('updateRoleDisplay error', e);
+            el.textContent = '—';
+        }
+    }
+    window.updateRoleDisplay = updateRoleDisplay;
+}
+
+// --- Wrap showRooms to call updateRoleDisplay after navigation ---
+// If showRooms is defined, wrap it. If not yet defined, defer until DOMContentLoaded.
+function attachRoleUpdaterToShowRooms() {
+    if (typeof showRooms === 'function') {
+        const _orig = showRooms;
+        showRooms = async function(...args) {
+            const result = _orig.apply(this, args);
+            // call updateRoleDisplay shortly after DOM updates
+            setTimeout(() => { if (typeof updateRoleDisplay === 'function') updateRoleDisplay(); }, 50);
+            return result;
+        };
+    } else {
+        // try again later
+        setTimeout(attachRoleUpdaterToShowRooms, 200);
+    }
+}
+attachRoleUpdaterToShowRooms();
+
+// Also call on initial load
+document.addEventListener('DOMContentLoaded', () => {
+    if (typeof updateRoleDisplay === 'function') updateRoleDisplay();
+});

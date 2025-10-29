@@ -787,4 +787,8 @@ app.get('/api/export-excel', ensureAuthenticated, async (req, res) => {
     }
 });
 
+// Роутер приглашений/шаринга создаётся и подключается в server.js,
+// чтобы туда передать pool и ensureAuthenticated.
+// Экспортируем app, pool и ensureAuthenticated для server.js
 module.exports = { app, pool, ensureAuthenticated };
+
