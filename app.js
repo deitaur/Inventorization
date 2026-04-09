@@ -1,3 +1,26 @@
+// ===================================
+// КРИТИЧЕСКИЙ ФИКС: ЗАГРУЗКА И ОБЪЯВЛЕНИЕ ПЕРЕМЕННЫХ
+// ===================================
+try {
+    require('dotenv').config();
+} catch (e) {
+    // dotenv might not be installed in some environments, ignore
+}
+
+const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
+const GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET;
+const CALLBACK_URL = 'http://localhost:3000/auth/google/callback'; 
+const SESSION_SECRET = process.env.SESSION_SECRET;
+
+if (!SESSION_SECRET) {
+    throw new ReferenceError("SESSION_SECRET is not defined in environment variables.");
+}
+
+if (!GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET) {
+    console.warn("ВНИМАНИЕ: GOOGLE_CLIENT_ID или GOOGLE_CLIENT_SECRET отсутствует в .env! Авторизация не будет работать.");
+}
+// ===================================
+
 const express = require('express');
 const { Pool } = require('pg');
 const path = require('path');
@@ -6,22 +29,6 @@ const ExcelJS = require('exceljs');
 const passport = require('passport');
 const GoogleStrategy = require('passport-google-oauth20').Strategy;
 const session = require('express-session');
-// ===================================
-// КРИТИЧЕСКИЙ ФИКС: ЗАГРУЗКА И ОБЪЯВЛЕНИЕ ПЕРЕМЕННЫХ
-// ===================================
-require('dotenv').config(); 
-
-const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
-const GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET;
-const CALLBACK_URL = 'http://localhost:3000/auth/google/callback'; 
-const SESSION_SECRET = process.env.SESSION_SECRET || 'b7e6f1c2a4d9e8f0f5a6b7c8d9e0f1dksfwaaaaaadasd2f3a4';
-
-// Проверка, что ID загружен корректно
-console.log('Client ID загружен:', GOOGLE_CLIENT_ID ? 'Да' : 'Нет'); 
-if (!GOOGLE_CLIENT_ID) {
-    console.warn("ВНИМАНИЕ: GOOGLE_CLIENT_ID отсутствует в .env! Авторизация не будет работать.");
-}
-// ===================================
 
 const app = express();
 
