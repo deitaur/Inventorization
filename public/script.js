@@ -253,7 +253,7 @@ async function showRooms(houseId, houseName) {
     if (!rooms) return;
     
     // 🔥 ИСПРАВЛЕНИЕ: Управление currentPath
-    const houseIndex = currentPath.findIndex(step => step.id === houseId && step.type === 'house');
+    const houseIndex = currentPath.findIndex(step => String(step.id) === String(houseId) && step.type === 'house');
     if (houseIndex === -1) {
          // Если Дом не найден, добавляем его в путь
          currentPath.push({ id: houseId, type: 'house', name: houseName });
@@ -275,7 +275,7 @@ async function showItems(itemId, itemName, itemType) {
     if (!items) return;
     
     // 🔥 ИСПРАВЛЕНИЕ: Управление currentPath
-    const itemIndex = currentPath.findIndex(step => step.id === itemId);
+    const itemIndex = currentPath.findIndex(step => String(step.id) === String(itemId));
     if (itemIndex === -1) {
          // Если элемент не найден, добавляем его в путь
          currentPath.push({ id: itemId, type: itemType, name: itemName });
@@ -988,7 +988,7 @@ async function fetchRoleForHouse(houseId) {
         const data = await resp.json();
         // Обновим локальный кэш если есть роль
         if (data && data.role) {
-            const idx = myMemberships.findIndex(m => m.house_id === houseId);
+            const idx = myMemberships.findIndex(m => String(m.house_id) === String(houseId));
             if (idx === -1) myMemberships.push({ house_id: houseId, role: data.role, house_name: null });
             else myMemberships[idx].role = data.role;
         }
