@@ -720,8 +720,20 @@ app.post('/api/upload-excel', upload.single('excelFile'), ensureAuthenticated, a
 app.get('/api/export-excel', ensureAuthenticated, async (req, res) => {
     const userId = req.user.id;
     try {
-        // Получаем ТОЛЬКО предметы текущего пользователя
-        const items = await pool.query('SELECT * FROM items WHERE user_id = $1', [userId]);
+        // Получаем предметы текущего пользователя с присоединенными данными о комнатах, домах и родительских элементах
+        const query = `
+            SELECT
+                i.name, i.type, i.description,
+                r.name as room_name,
+                h.name as house_name,
+                pi.name as parent_item_name
+            FROM items i
+            LEFT JOIN rooms r ON i.room_id = r.id AND r.user_id = $1
+            LEFT JOIN houses h ON r.house_id = h.id AND h.user_id = $1
+            LEFT JOIN items pi ON i.parent_item_id = pi.id AND pi.user_id = $1
+            WHERE i.user_id = $1
+        `;
+        const result = await pool.query(query, [userId]);
         const workbook = new ExcelJS.Workbook();
         const worksheet = workbook.addWorksheet('Инвентаризация');
 
@@ -734,39 +746,14 @@ app.get('/api/export-excel', ensureAuthenticated, async (req, res) => {
             { header: 'Родительский элемент', key: 'parent_item', width: 20 }
         ];
 
-        for (const item of items.rows) {
-            let roomName = '';
-            let houseName = '';
-            let parentItemName = '';
-
-            if (item.room_id) {
-                // Проверяем, что комната принадлежит пользователю (хотя по item_id уже должно быть)
-                const room = await pool.query('SELECT name, house_id FROM rooms WHERE id = $1 AND user_id = $2', [item.room_id, userId]);
-                if (room.rows[0]) {
-                    roomName = room.rows[0].name;
-                    // Проверяем, что дом принадлежит пользователю
-                    const house = await pool.query('SELECT name FROM houses WHERE id = $1 AND user_id = $2', [room.rows[0].house_id, userId]);
-                    if (house.rows[0]) {
-                        houseName = house.rows[0].name;
-                    }
-                }
-            }
-
-            if (item.parent_item_id) {
-                // Проверяем, что родительский предмет принадлежит пользователю
-                const parentItem = await pool.query('SELECT name FROM items WHERE id = $1 AND user_id = $2', [item.parent_item_id, userId]);
-                if (parentItem.rows[0]) {
-                    parentItemName = parentItem.rows[0].name;
-                }
-            }
-
+        for (const item of result.rows) {
             worksheet.addRow({
                 name: item.name,
                 type: item.type,
                 description: item.description,
-                house: houseName,
-                room: roomName,
-                parent_item: parentItemName
+                house: item.house_name || '',
+                room: item.room_name || '',
+                parent_item: item.parent_item_name || ''
             });
         }
 
