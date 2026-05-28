@@ -365,7 +365,6 @@ app.get('/api/rooms', ensureAuthenticated, async (req, res) => {
         const result = await pool.query('SELECT * FROM rooms WHERE house_id = $1 AND user_id = $2', [house_id, userId]);
         res.status(200).json(result.rows);
     } catch (err) {
-        console.error(err.stack);
         res.status(500).json({ error: 'Ошибка при получении списка комнат.' });
     }
 });
