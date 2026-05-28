@@ -14,7 +14,11 @@ require('dotenv').config();
 const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
 const GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET;
 const CALLBACK_URL = 'http://localhost:3000/auth/google/callback'; 
-const SESSION_SECRET = process.env.SESSION_SECRET || 'b7e6f1c2a4d9e8f0f5a6b7c8d9e0f1dksfwaaaaaadasd2f3a4';
+const SESSION_SECRET = process.env.SESSION_SECRET;
+
+if (!SESSION_SECRET) {
+    throw new ReferenceError('SESSION_SECRET is not defined in environment variables');
+}
 
 // Проверка, что ID загружен корректно
 console.log('Client ID загружен:', GOOGLE_CLIENT_ID ? 'Да' : 'Нет'); 
