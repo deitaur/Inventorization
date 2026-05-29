@@ -1,14 +1,28 @@
 const request = require('supertest');
+const http = require('http');
+
+// Override IncomingMessage.prototype.isAuthenticated BEFORE app is required
+http.IncomingMessage.prototype.isAuthenticated = function() {
+    return true;
+};
+Object.defineProperty(http.IncomingMessage.prototype, 'user', {
+    get: function() {
+        return { id: 1 };
+    }
+});
+
 const { app, pool } = require('../app');
 
 let server;
 
-// Перед выполнением всех тестов, запускаем сервер
-beforeAll(done => {
-  server = app.listen(done);
+beforeAll(async () => {
+    // Setup dummy user in DB
+    await pool.query('CREATE TABLE IF NOT EXISTS users (id SERIAL PRIMARY KEY, google_id VARCHAR(255) UNIQUE, display_name VARCHAR(255), email VARCHAR(255))');
+    await pool.query('INSERT INTO users(id, google_id, display_name, email) VALUES(1, \'dummy\', \'Test\', \'test@test.com\') ON CONFLICT DO NOTHING');
+
+    server = app.listen();
 });
 
-// После выполнения всех тестов, закрываем сервер и пул соединений
 afterAll(done => {
   server.close(() => {
     pool.end(done);
