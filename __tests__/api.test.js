@@ -1,4 +1,20 @@
 const request = require('supertest');
+
+jest.mock('passport', () => {
+    return {
+        use: jest.fn(),
+        initialize: () => (req, res, next) => next(),
+        session: () => (req, res, next) => {
+            req.isAuthenticated = () => true;
+            req.user = { id: 1 };
+            next();
+        },
+        serializeUser: jest.fn(),
+        deserializeUser: jest.fn(),
+        authenticate: jest.fn(() => (req, res, next) => next()),
+    };
+});
+
 const { app, pool } = require('../app');
 
 let server;
